@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PCMG 2027 — Painel de Estudos (Investigador)</title>
+  <title>Acesso Restrito</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -30,7 +30,38 @@
     .tabs-scroll::-webkit-scrollbar { display: none; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-slate-50 text-slate-800 overflow-x-hidden">
+
+  <!-- Tela de acesso: única coisa visível antes da autenticação -->
+  <section id="auth-screen" class="min-h-screen flex items-center justify-center bg-slate-950 px-4">
+    <div class="w-full max-w-sm">
+      <div id="auth-loading" class="flex flex-col items-center justify-center gap-3 text-slate-400" role="status" aria-live="polite">
+        <span class="w-8 h-8 rounded-full border-2 border-slate-700 border-t-amber-400 animate-spin"></span>
+        <span class="text-sm">Carregando…</span>
+      </div>
+      <form id="auth-form" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+        <div class="flex flex-col items-center gap-3">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </span>
+          <h1 class="text-xl font-bold text-white">Acesso Restrito</h1>
+        </div>
+        <div class="space-y-3">
+          <input id="auth-email" type="email" autocomplete="email" placeholder="E-mail" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Senha" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <p id="auth-msg" class="text-sm hidden" role="alert"></p>
+        <div class="flex flex-col gap-2">
+          <button id="auth-signin" type="submit" class="px-4 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-sm font-semibold text-slate-900 transition">Entrar</button>
+          <button id="auth-signup" type="button" class="px-4 py-2 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-sm font-semibold text-slate-200 border border-slate-700 transition">Criar Conta</button>
+        </div>
+      </form>
+      <p id="auth-version" class="mt-4 text-center text-[11px] text-slate-600">v1.3.0</p>
+    </div>
+  </section>
+
+  <!-- Aplicação (oculta até haver sessão válida) -->
+  <div id="app-shell" class="hidden flex flex-col min-h-screen">
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg transition-opacity duration-300" role="status" aria-live="polite">
@@ -47,7 +78,7 @@
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </span>
           <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight">PCMG 2027 • Investigador de Polícia I</h1>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">PCMG 2027 • Investigador de Polícia I <span id="header-version" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">v1.3.0</span></h1>
             <p class="text-xs sm:text-sm text-slate-300">2.403 vagas previstas • Meta: 1h/dia (40/20) • Perfil: Sistemas de Informação</p>
           </div>
         </div>
@@ -63,8 +94,8 @@
         <button id="btn-reset-confirm" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-xs font-medium text-rose-200 border border-rose-800/60 transition">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zerar Dados
         </button>
-        <button id="btn-auth" type="button" class="hidden items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-slate-900 border border-amber-400 transition">
-          <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span id="btn-auth-label">Entrar</span>
+        <button id="btn-auth" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-slate-900 border border-amber-400 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span id="btn-auth-label">Sair</span>
         </button>
       </div>
     </div>
@@ -337,28 +368,10 @@
 
   <footer class="border-t border-slate-200 bg-white">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-      <span>PCMG 2027 • Painel de Estudos • <span id="cloud-status">Modo offline (dados neste navegador)</span></span>
-      <span><span id="app-version" class="font-semibold text-amber-700">v1.2.1</span> • Atualizado em <span id="app-updated">02/12/2026</span></span>
+      <span>PCMG 2027 • Painel de Estudos • <span id="cloud-status"></span></span>
+      <span><span id="app-version" class="font-semibold text-amber-700">v1.3.0</span> • Atualizado em <span id="app-updated">02/12/2026</span></span>
     </div>
   </footer>
-
-  <!-- Modal de Login / Cadastro (Supabase) -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-    <form id="auth-form" class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl space-y-4">
-      <h3 id="auth-title" class="text-lg font-bold text-slate-900">Entrar para sincronizar</h3>
-      <p class="text-sm text-slate-600">Seu progresso fica salvo na nuvem e acompanha você entre celular e computador.</p>
-      <div class="space-y-3">
-        <input id="auth-email" type="email" autocomplete="email" placeholder="E-mail" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-        <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Senha (mín. 6 caracteres)" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-      </div>
-      <p id="auth-msg" class="text-sm text-rose-700 hidden" role="alert"></p>
-      <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-        <button id="auth-cancel" type="button" class="px-4 py-2 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700">Continuar offline</button>
-        <button id="auth-signup" type="button" class="px-4 py-2 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-900 border border-slate-300">Criar conta</button>
-        <button id="auth-signin" type="submit" class="px-4 py-2 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white">Entrar</button>
-      </div>
-    </form>
-  </div>
 
   <!-- Modal de Confirmação para Zerar -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-title">
@@ -371,9 +384,10 @@
       </div>
     </div>
   </div>
+  </div><!-- /app-shell -->
 
   <script>
-    const APP_VERSION = 'v1.2.1';
+    const APP_VERSION = 'v1.3.0';
     const APP_LAST_UPDATED = '02/12/2026';
 
     const STORAGE_KEY = 'pcmg_2027_study_state_v1';
@@ -1054,18 +1068,7 @@
     }
 
     function updateAuthUI() {
-      const btn = document.getElementById('btn-auth');
-      const status = document.getElementById('cloud-status');
-      if (!sb) {
-        btn.classList.add('hidden');
-        btn.classList.remove('inline-flex');
-        status.textContent = 'Modo offline (dados neste navegador)';
-        return;
-      }
-      btn.classList.remove('hidden');
-      btn.classList.add('inline-flex');
-      document.getElementById('btn-auth-label').textContent = cloudUser ? 'Sair' : 'Entrar';
-      status.textContent = cloudUser ? `Sincronizado: ${cloudUser.email}` : 'Não conectado (dados neste navegador)';
+      document.getElementById('cloud-status').textContent = cloudUser ? `Sincronizado: ${cloudUser.email}` : '';
     }
 
     function scheduleCloudPush() {
@@ -1109,21 +1112,69 @@
       }
     }
 
-    const authModal = document.getElementById('auth-modal');
+    /* ===== Tela de acesso (auth gate) ===== */
+    const authScreen = document.getElementById('auth-screen');
+    const appShell = document.getElementById('app-shell');
     const authMsg = document.getElementById('auth-msg');
+    const AUTH_TITLE = 'Acesso Restrito';
+    const APP_TITLE = 'PCMG 2027 — Painel de Estudos (Investigador)';
+    let currentUserId = null;
+
     function showAuthMsg(msg, ok) {
       authMsg.textContent = msg;
-      authMsg.className = `text-sm ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
+      authMsg.className = `text-sm ${ok ? 'text-emerald-400' : 'text-rose-400'}`;
     }
-    function openAuthModal() {
+
+    function setAuthView(view) {
+      document.getElementById('auth-loading').classList.toggle('hidden', view !== 'loading');
+      document.getElementById('auth-form').classList.toggle('hidden', view !== 'form');
+    }
+
+    function showAuthScreen() {
+      appShell.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      document.title = AUTH_TITLE;
+      setAuthView('form');
+    }
+
+    function showApp() {
+      authScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      document.title = APP_TITLE;
+    }
+
+    function clearSensitiveView() {
+      clearTimeout(pushTimer);
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 40 * 60;
+      if (subjectsChartInstance) { subjectsChartInstance.destroy(); subjectsChartInstance = null; }
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = defaultState();
+      ['schedule-days', 'edital-list', 'error-list'].forEach(id => { document.getElementById(id).innerHTML = ''; });
+      updateKPIs();
+      closeResetModal();
+      document.getElementById('auth-email').value = '';
+      document.getElementById('auth-password').value = '';
       authMsg.className = 'text-sm hidden';
-      authModal.classList.remove('hidden');
-      authModal.classList.add('flex');
-      document.getElementById('auth-email').focus();
+      cloudUser = null;
+      currentUserId = null;
+      updateAuthUI();
     }
-    function closeAuthModal() {
-      authModal.classList.add('hidden');
-      authModal.classList.remove('flex');
+
+    function handleSession(session) {
+      const user = session && session.user ? session.user : null;
+      if (!user) {
+        if (currentUserId !== null) clearSensitiveView();
+        showAuthScreen();
+        return;
+      }
+      cloudUser = user;
+      if (user.id === currentUserId) return;
+      currentUserId = user.id;
+      showApp();
+      initApp();
+      setTimeout(cloudPull, 0);
     }
 
     async function authSubmit(mode) {
@@ -1134,57 +1185,46 @@
         showAuthMsg('Informe e-mail e senha com no mínimo 6 caracteres.', false);
         return;
       }
+      const buttons = document.querySelectorAll('#auth-form button');
+      buttons.forEach(b => { b.disabled = true; });
       try {
         if (mode === 'signup') {
           const { data, error } = await sb.auth.signUp({ email, password });
           if (error) throw error;
-          if (data.session) {
-            closeAuthModal();
-          } else {
-            showAuthMsg('Conta criada. Confirme o e-mail recebido e depois clique em Entrar.', true);
-          }
+          if (!data.session) showAuthMsg('Conta criada. Confirme o e-mail recebido e depois clique em Entrar.', true);
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
-          closeAuthModal();
         }
         document.getElementById('auth-password').value = '';
       } catch (err) {
         showAuthMsg(err && err.message ? err.message : 'Falha na autenticação.', false);
+      } finally {
+        buttons.forEach(b => { b.disabled = false; });
       }
     }
 
     document.getElementById('btn-auth').addEventListener('click', async () => {
       if (!sb) return;
-      if (cloudUser) {
-        await sb.auth.signOut();
-        showToast('Você saiu da conta');
-      } else {
-        openAuthModal();
-      }
+      clearTimeout(pushTimer);
+      await cloudPush();
+      try { await sb.auth.signOut(); } catch (e) {}
+      handleSession(null);
     });
     document.getElementById('auth-form').addEventListener('submit', (e) => { e.preventDefault(); authSubmit('signin'); });
     document.getElementById('auth-signup').addEventListener('click', () => authSubmit('signup'));
-    document.getElementById('auth-cancel').addEventListener('click', closeAuthModal);
-    authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAuthModal(); });
 
     if (sb) {
       sb.auth.onAuthStateChange((event, session) => {
-        cloudUser = session ? session.user : null;
-        updateAuthUI();
-        if (cloudUser && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) {
-          setTimeout(cloudPull, 0);
-        }
-        if (!cloudUser && event === 'INITIAL_SESSION') {
-          setTimeout(openAuthModal, 0);
-        }
+        if (event === 'INITIAL_SESSION') return;
+        setTimeout(() => handleSession(session), 0);
       });
     }
 
     function initApp() {
       updateAuthUI();
       document.getElementById('app-version').textContent = APP_VERSION;
+      document.getElementById('header-version').textContent = APP_VERSION;
       document.getElementById('app-updated').textContent = APP_LAST_UPDATED;
       renderSchedule();
       renderEdital();
@@ -1196,7 +1236,24 @@
       lucide.createIcons();
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    async function bootAuth() {
+      document.getElementById('auth-version').textContent = APP_VERSION;
+      lucide.createIcons();
+      if (!sb) {
+        showAuthScreen();
+        showAuthMsg('Serviço de acesso indisponível.', false);
+        document.querySelectorAll('#auth-form input, #auth-form button').forEach(el => { el.disabled = true; });
+        return;
+      }
+      try {
+        const { data } = await sb.auth.getSession();
+        handleSession(data.session);
+      } catch (e) {
+        handleSession(null);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', bootAuth);
   </script>
 </body>
 </html>

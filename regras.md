@@ -9,7 +9,7 @@
   - Lucide 0.460.0 — `https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js`
   - Supabase JS 2.49.1 — `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js`
   - Fonte Inter (Google Fonts, pesos 400–800)
-- **Configuração:** `config.js` (ignorado pelo git) é gerado no deploy com as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` do GitHub. Se ausente, o app funciona offline só com `localStorage`.
+- **Configuração:** `config.js` (ignorado pelo git) é gerado no deploy com as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` do GitHub. Se ausente, a tela de acesso mostra apenas "Serviço de acesso indisponível" e o painel permanece oculto (não há modo offline sem login). `localStorage` segue como cache do usuário autenticado.
 - **Versionamento:** `APP_VERSION` e `APP_LAST_UPDATED` ficam no topo do script e aparecem no rodapé da página.
 - **Paleta:** slate (base) + amber (destaque), visual inspirado em polícia.
 - **Mobile-first:**
@@ -23,6 +23,23 @@
 - **`localStorage`** sempre dentro de `try/catch` (chave `pcmg_2027_study_state_v1`).
 - **Delegação de eventos** nas listas dinâmicas (dias, tópicos, erros).
 - **Segurança:** texto digitado pelo usuário é escapado antes de ir ao DOM. Nenhum segredo, token ou credencial no código.
+
+## Privacidade e Portão de Autenticação (regra obrigatória)
+
+- Usuário não autenticado vê **exclusivamente** `#auth-screen` (fundo sólido `bg-slate-950`), com `<title>Acesso Restrito</title>`.
+- Todo o painel (`header`, `nav`, `main`, `footer`, toast e modais do app) fica dentro de `#app-shell`, que permanece `hidden` até existir sessão válida do Supabase.
+- Nenhum botão de "continuar offline" e nenhum texto que revele o assunto ou a finalidade do site (sem PCMG, concurso, estudos, cronograma, sincronização) na tela de acesso. Só se admite uma tag neutra de versão.
+- Enquanto `getSession()` roda, a tela mostra apenas um spinner, para o painel nunca "piscar".
+- Com sessão válida: esconder `#auth-screen`, exibir `#app-shell`, definir `document.title` completo e chamar `initApp()`.
+- No logout ou sem sessão: esconder `#app-shell`, exibir `#auth-screen`, restaurar `document.title = 'Acesso Restrito'`, parar o timer, limpar o cache local e o conteúdo renderizado.
+- Aviso: o portão é de interface. A proteção real dos dados é o RLS do Supabase; o HTML publicado é público.
+
+## Changelog
+
+- **v1.3.0** — Tela de acesso exclusiva em tela cheia, título neutro antes do login, remoção do botão offline e do vazamento de conteúdo ao fundo.
+- **v1.2.1** — Modal de login abre ao carregar.
+- **v1.2.0** — Login e sincronização com Supabase.
+- **v1.1.0** — Versão visível na página e carregamento seguro do `config.js`.
 
 ## Fluxo de Entrega
 
@@ -57,7 +74,7 @@
 - **APTO** exige no mínimo **2 pontos em cada teste** e **60 pontos no total** (máximo 100).
 
 ### Conta e Sincronização (Supabase, opcional)
-- Login e cadastro por e-mail/senha em modal da própria página; só aparece se `config.js` tiver URL e anon key.
+- Login e cadastro por e-mail/senha na tela de acesso exclusiva (`#auth-screen`); não existe botão de acesso offline.
 - O progresso inteiro vai para a tabela `study_progress` (um registro por usuário, RLS ativo; SQL em `supabase/schema.sql`).
 - Regra de conflito: vence o estado com `updatedAt` mais recente. `localStorage` continua como cache e fallback offline.
 - Nunca usar a chave `service_role` no front-end.
