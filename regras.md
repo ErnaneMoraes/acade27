@@ -10,7 +10,7 @@
   - Supabase JS 2.49.1 — `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js`
   - Fonte Inter (Google Fonts, pesos 400–800)
 - **Configuração:** `config.js` (ignorado pelo git) é gerado no deploy com as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` do GitHub. Se ausente, a tela de acesso mostra apenas "Serviço de acesso indisponível" e o painel permanece oculto (não há modo offline sem login). `localStorage` segue como cache do usuário autenticado.
-- **Versionamento:** `APP_VERSION` e `APP_LAST_UPDATED` ficam no topo do script e aparecem no rodapé da página.
+- **Versionamento:** `APP_VERSION` e `APP_LAST_UPDATED` ficam no topo do script e aparecem no badge do cabeçalho, no rodapé do painel autenticado e de forma neutra na tela de acesso.
 - **Paleta:** slate (base) + amber (destaque), visual inspirado em polícia.
 - **Mobile-first:**
   - `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
@@ -20,7 +20,9 @@
   - Gráfico em contêiner `h-72` com `maintainAspectRatio: false`.
   - Modal e toast se ajustam a telas pequenas.
 - **Sem `alert()`, `confirm()` ou `prompt()`:** usar modais e toasts na própria página.
-- **`localStorage`** sempre dentro de `try/catch` (chave `pcmg_2027_study_state_v1`).
+- **`localStorage`** sempre dentro de `try/catch` (estado em `pcmg_2027_study_state_v1` e logs de diagnóstico em `pcmg_2027_diagnostic_logs_v1`).
+- **Arquitetura de Cabeçalho e Configurações:** O `<header>` fica dedicado exclusivamente à identidade do painel, badge de versão e faixa de KPIs. Todos os controles de conta, status/forçar sincronização, backup/importação JSON, zerar dados e logs de diagnóstico residem na aba **Configurações** (`#panel-configuracoes`).
+- **Observabilidade (Logs de Diagnóstico):** Todo erro de Supabase, autenticação, armazenamento ou execução (`window.onerror` / `window.onunhandledrejection`) deve ser registrado via `logEvent(level, source, message, details)` com códigos, detalhes e hints estruturados, persistindo os últimos 100 eventos localmente (fora do `state_json` sincronizado) e mantendo-os inspecionáveis e copiáveis em **Configurações**.
 - **Delegação de eventos** nas listas dinâmicas (dias, tópicos, erros).
 - **Segurança:** texto digitado pelo usuário é escapado antes de ir ao DOM. Nenhum segredo, token ou credencial no código.
 
@@ -36,6 +38,7 @@
 
 ## Changelog
 
+- **v1.4.0** — Correção da sincronização no Supabase (`public.pcmg_study_progress`, `state_json`, `onConflict: 'user_id'`, debounce 800ms), limpeza do cabeçalho com criação da aba **Configurações** (`#panel-configuracoes`) e sistema de Logs de Diagnóstico persistidos (`pcmg_2027_diagnostic_logs_v1`).
 - **v1.3.0** — Tela de acesso exclusiva em tela cheia, título neutro antes do login, remoção do botão offline e do vazamento de conteúdo ao fundo.
 - **v1.2.1** — Modal de login abre ao carregar.
 - **v1.2.0** — Login e sincronização com Supabase.
@@ -75,8 +78,8 @@
 
 ### Conta e Sincronização (Supabase, opcional)
 - Login e cadastro por e-mail/senha na tela de acesso exclusiva (`#auth-screen`); não existe botão de acesso offline.
-- O progresso inteiro vai para a tabela `study_progress` (um registro por usuário, RLS ativo; SQL em `supabase/schema.sql`).
-- Regra de conflito: vence o estado com `updatedAt` mais recente. `localStorage` continua como cache e fallback offline.
+- O progresso inteiro vai para a tabela `public.pcmg_study_progress` com colunas `user_id`, `state_json` e `updated_at`, usando `.upsert(..., { onConflict: 'user_id' })` com debounce de 800ms (RLS ativo; SQL em `supabase/schema.sql`).
+- Regra de conflito: vence o estado com `lastModified` (ISO) / `updatedAt` mais recente. `localStorage` continua como cache local.
 - Nunca usar a chave `service_role` no front-end.
 
 ### Caderno de Erros e Backup

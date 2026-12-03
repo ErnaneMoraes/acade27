@@ -56,7 +56,7 @@
           <button id="auth-signup" type="button" class="px-4 py-2 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-sm font-semibold text-slate-200 border border-slate-700 transition">Criar Conta</button>
         </div>
       </form>
-      <p id="auth-version" class="mt-4 text-center text-[11px] text-slate-600">v1.3.0</p>
+      <p id="auth-version" class="mt-4 text-center text-[11px] text-slate-600">v1.4.0</p>
     </div>
   </section>
 
@@ -71,32 +71,15 @@
 
   <!-- Header -->
   <header class="bg-slate-900 text-white border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-400/30">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
-          </span>
-          <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight">PCMG 2027 • Investigador de Polícia I <span id="header-version" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">v1.3.0</span></h1>
-            <p class="text-xs sm:text-sm text-slate-300">2.403 vagas previstas • Meta: 1h/dia (40/20) • Perfil: Sistemas de Informação</p>
-          </div>
+    <div class="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-400/30">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">PCMG 2027 • Investigador de Polícia I <span id="header-version" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">v1.4.0</span></h1>
+          <p class="text-xs sm:text-sm text-slate-300">2.403 vagas previstas • Meta: 1h/dia (40/20) • Perfil: Sistemas de Informação</p>
         </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
-        </button>
-        <label class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer transition">
-          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
-          <input id="input-import" type="file" accept="application/json" class="hidden" />
-        </label>
-        <button id="btn-reset-confirm" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-xs font-medium text-rose-200 border border-rose-800/60 transition">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zerar Dados
-        </button>
-        <button id="btn-auth" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-slate-900 border border-amber-400 transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span id="btn-auth-label">Sair</span>
-        </button>
       </div>
     </div>
 
@@ -147,6 +130,9 @@
       </button>
       <button type="button" role="tab" aria-selected="false" data-tab="erros" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
         <i data-lucide="book-open-check" class="w-4 h-4"></i> Caderno de Erros
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="configuracoes" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i> Configurações
       </button>
     </div>
   </nav>
@@ -364,12 +350,96 @@
       <div id="error-list" class="space-y-3"></div>
     </section>
 
+    <!-- TAB 5: CONFIGURAÇÕES -->
+    <section id="panel-configuracoes" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Card 1: Conta & Sincronização Nuvem -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="cloud" class="w-4 h-4 text-amber-600"></i> Conta &amp; Sincronização Nuvem
+              </h2>
+              <span id="cfg-sync-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Aguardando</span>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1.5 text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-xs text-slate-500 font-medium">Conta conectada</span>
+                <span id="cfg-user-email" class="text-xs font-semibold text-slate-900 break-all">—</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-xs text-slate-500 font-medium">Última sincronização</span>
+                <span id="cfg-last-sync" class="text-xs font-medium text-slate-700">Nunca sincronizado</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button id="btn-force-sync" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Forçar Sincronização Agora
+            </button>
+            <button id="btn-auth" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 text-sm font-semibold border border-amber-400 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Sair da Conta
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Backup & Manutenção de Dados -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-slate-700"></i> Backup &amp; Manutenção de Dados
+            </h2>
+            <p class="text-sm text-slate-600">Exporte uma cópia local em JSON, restaure um backup anterior ou zere todo o progresso salvo.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 border border-slate-200 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Exportar JSON
+            </button>
+            <label class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 border border-slate-200 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i> Importar JSON
+              <input id="input-import" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button id="btn-reset-confirm" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-50 hover:bg-rose-100 text-sm font-semibold text-rose-700 border border-rose-200 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Zerar Dados
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Logs de Diagnóstico -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="terminal" class="w-4 h-4 text-slate-700"></i> Logs de Diagnóstico (Observabilidade)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Últimos 100 eventos de autenticação, sincronização, armazenamento e sistema salvos localmente.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="log-filter" aria-label="Filtrar nível de log" class="px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl border border-slate-300 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="all">Todos</option>
+              <option value="ERROR">Erros</option>
+              <option value="WARN">Avisos</option>
+              <option value="INFO">Info</option>
+            </select>
+            <button id="btn-copy-logs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Logs
+            </button>
+            <button id="btn-clear-logs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 border border-slate-200 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Limpar Logs
+            </button>
+          </div>
+        </div>
+        <div id="logs-list" class="space-y-2 max-h-[28rem] overflow-y-auto"></div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="border-t border-slate-200 bg-white">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-      <span>PCMG 2027 • Painel de Estudos • <span id="cloud-status"></span></span>
-      <span><span id="app-version" class="font-semibold text-amber-700">v1.3.0</span> • Atualizado em <span id="app-updated">02/12/2026</span></span>
+      <span>PCMG 2027 • Painel de Estudos</span>
+      <span><span id="app-version" class="font-semibold text-amber-700">v1.4.0</span> • Atualizado em <span id="app-updated">02/12/2026</span></span>
     </div>
   </footer>
 
@@ -387,10 +457,80 @@
   </div><!-- /app-shell -->
 
   <script>
-    const APP_VERSION = 'v1.3.0';
+    const APP_VERSION = 'v1.4.0';
     const APP_LAST_UPDATED = '02/12/2026';
 
     const STORAGE_KEY = 'pcmg_2027_study_state_v1';
+    const LOGS_STORAGE_KEY = 'pcmg_2027_diagnostic_logs_v1';
+    const MAX_LOGS = 100;
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(LOGS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.slice(0, MAX_LOGS) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    let appLogs = loadLogs();
+
+    function persistLogs() {
+      try {
+        localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(appLogs));
+      } catch (e) {}
+    }
+
+    function serializeLogDetails(details) {
+      if (details === null || details === undefined) return null;
+      if (typeof details === 'string') return details;
+      if (details instanceof Error) {
+        return { name: details.name, message: details.message, stack: details.stack };
+      }
+      try {
+        return JSON.parse(JSON.stringify(details));
+      } catch (e) {
+        return String(details);
+      }
+    }
+
+    function logEvent(level, source, message, details = null) {
+      const lvl = ['INFO', 'WARN', 'ERROR'].includes(level) ? level : 'INFO';
+      const serialized = serializeLogDetails(details);
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        ts: new Date().toISOString(),
+        level: lvl,
+        source: String(source || 'SYSTEM'),
+        message: String(message || ''),
+        details: serialized
+      };
+      appLogs.unshift(entry);
+      if (appLogs.length > MAX_LOGS) appLogs = appLogs.slice(0, MAX_LOGS);
+      persistLogs();
+      if (lvl === 'ERROR') console.error(`[${entry.source}] ${entry.message}`, serialized || '');
+      else if (lvl === 'WARN') console.warn(`[${entry.source}] ${entry.message}`, serialized || '');
+      const cfgPanel = document.getElementById('panel-configuracoes');
+      if (cfgPanel && !cfgPanel.classList.contains('hidden')) renderLogs();
+    }
+
+    window.onerror = function (msg, url, line, col, err) {
+      logEvent('ERROR', 'SYSTEM', String(msg || 'Erro de execução'), {
+        url: url || '',
+        line: line || 0,
+        col: col || 0,
+        error: err ? { name: err.name, message: err.message, stack: err.stack } : null
+      });
+    };
+
+    window.onunhandledrejection = function (event) {
+      const reason = event ? event.reason : null;
+      logEvent('ERROR', 'SYSTEM', 'Promise rejeitada sem tratamento', reason instanceof Error
+        ? { name: reason.name, message: reason.message, stack: reason.stack }
+        : reason);
+    };
 
     const SCHEDULE_DATA = {
       1: {
@@ -533,7 +673,8 @@
       completedTopics: {},
       taf: { sex: 'M', flexao: 18, corrida50: 9.0, impulsao: 1.95, cooper: 2150 },
       errors: [],
-      updatedAt: 0
+      updatedAt: 0,
+      lastModified: null
     });
 
     function escapeHtml(str) {
@@ -547,11 +688,25 @@
       if (!Array.isArray(merged.errors)) merged.errors = [];
       if (![1, 2, 3, 4].includes(Number(merged.activeWeek))) merged.activeWeek = 1;
       merged.activeWeek = Number(merged.activeWeek);
-      if (!['cronograma', 'edital', 'taf', 'erros'].includes(merged.activeTab)) merged.activeTab = 'cronograma';
+      if (!['cronograma', 'edital', 'taf', 'erros', 'configuracoes'].includes(merged.activeTab)) merged.activeTab = 'cronograma';
       ['completedDays', 'dayStats', 'completedTopics'].forEach(k => {
         if (!merged[k] || typeof merged[k] !== 'object') merged[k] = {};
       });
+      if (merged.lastModified && typeof merged.lastModified !== 'string') merged.lastModified = null;
       return merged;
+    }
+
+    function getStateTimestampMs(st, fallbackIso = null) {
+      if (st && st.lastModified) {
+        const ms = Date.parse(st.lastModified);
+        if (!Number.isNaN(ms)) return ms;
+      }
+      if (st && typeof st.updatedAt === 'number' && st.updatedAt > 0) return st.updatedAt;
+      if (fallbackIso) {
+        const ms = Date.parse(fallbackIso);
+        if (!Number.isNaN(ms)) return ms;
+      }
+      return 0;
     }
 
     function loadState() {
@@ -560,6 +715,7 @@
         if (!raw) return defaultState();
         return normalizeState(JSON.parse(raw));
       } catch (e) {
+        logEvent('ERROR', 'STORAGE', 'Falha ao ler estado do localStorage', e);
         return defaultState();
       }
     }
@@ -570,11 +726,15 @@
     function persistLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      } catch (e) {
+        logEvent('ERROR', 'STORAGE', 'Falha ao salvar estado no localStorage', e);
+      }
     }
 
     function saveState(showToastMsg) {
-      state.updatedAt = Date.now();
+      const now = new Date();
+      state.lastModified = now.toISOString();
+      state.updatedAt = now.getTime();
       persistLocal();
       scheduleCloudPush();
       if (showToastMsg) showToast(showToastMsg);
@@ -986,18 +1146,24 @@
       renderErrors();
     });
 
-    function switchTab(tabName) {
-      state.activeTab = tabName;
+    function switchTab(tabName, skipSave = false) {
+      const validTabs = ['cronograma', 'edital', 'taf', 'erros', 'configuracoes'];
+      const targetTab = validTabs.includes(tabName) ? tabName : 'cronograma';
+      state.activeTab = targetTab;
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
+        const active = btn.dataset.tab === targetTab;
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
         if (active && btn.scrollIntoView) btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
       });
-      ['cronograma', 'edital', 'taf', 'erros'].forEach(id => {
-        document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== tabName);
+      validTabs.forEach(id => {
+        document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== targetTab);
       });
-      if (tabName === 'edital') renderChart();
-      saveState();
+      if (targetTab === 'edital') renderChart();
+      if (targetTab === 'configuracoes') {
+        updateSyncUI();
+        renderLogs();
+      }
+      if (!skipSave) saveState();
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1005,14 +1171,20 @@
     });
 
     document.getElementById('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'pcmg-2027-progresso.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup exportado!');
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pcmg-2027-progresso.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        logEvent('INFO', 'STORAGE', 'Backup JSON exportado pelo usuário');
+        showToast('Backup exportado!');
+      } catch (err) {
+        logEvent('ERROR', 'STORAGE', 'Falha ao exportar backup JSON', err);
+        showToast('Erro ao exportar JSON');
+      }
     });
 
     document.getElementById('input-import').addEventListener('change', (e) => {
@@ -1022,11 +1194,13 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Estrutura JSON inválida');
           state = normalizeState(parsed);
+          logEvent('INFO', 'STORAGE', 'Backup JSON importado com sucesso', { fileName: file.name, errorsCount: state.errors.length });
           saveState('Progresso importado!');
           initApp();
         } catch (err) {
+          logEvent('ERROR', 'STORAGE', 'Falha ao importar arquivo JSON', err);
           showToast('Arquivo JSON inválido');
         }
       };
@@ -1048,16 +1222,112 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeResetModal(); });
     document.getElementById('reset-confirm').addEventListener('click', () => {
       state = defaultState();
+      logEvent('WARN', 'STORAGE', 'Progresso zerado pelo usuário');
       saveState('Progresso zerado');
       closeResetModal();
       initApp();
     });
 
-    /* ===== Supabase (opcional): login + sincronização do progresso ===== */
+    /* ===== Logs de Diagnóstico (UI) ===== */
+    function formatLogTime(iso) {
+      try {
+        return new Date(iso).toLocaleString('pt-BR', { hour12: false });
+      } catch (e) {
+        return String(iso || '');
+      }
+    }
+
+    function renderLogs() {
+      const filterEl = document.getElementById('log-filter');
+      const levelFilter = filterEl ? filterEl.value : 'all';
+      const listEl = document.getElementById('logs-list');
+      if (!listEl) return;
+
+      const filtered = appLogs.filter(entry => levelFilter === 'all' || entry.level === levelFilter);
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">Nenhum log encontrado para o filtro selecionado.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(entry => {
+        const badgeCls = entry.level === 'ERROR'
+          ? 'bg-rose-100 text-rose-800 border border-rose-200'
+          : entry.level === 'WARN'
+            ? 'bg-amber-100 text-amber-800 border border-amber-200'
+            : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        const detailsText = entry.details !== null && entry.details !== undefined
+          ? (typeof entry.details === 'string' ? entry.details : JSON.stringify(entry.details, null, 2))
+          : '';
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold px-2 py-0.5 rounded-md ${badgeCls}">${escapeHtml(entry.level)}</span>
+              <span class="font-semibold px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700">${escapeHtml(entry.source)}</span>
+              <span class="text-slate-400 tabular-nums">${escapeHtml(formatLogTime(entry.ts))}</span>
+            </div>
+            <p class="text-slate-800 font-medium break-words">${escapeHtml(entry.message)}</p>
+            ${detailsText ? `
+              <details class="mt-1">
+                <summary class="cursor-pointer text-[11px] font-semibold text-slate-500 hover:text-slate-800 select-none">Detalhes técnicos</summary>
+                <pre class="mt-1.5 p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] font-mono whitespace-pre-wrap break-words overflow-x-auto">${escapeHtml(detailsText)}</pre>
+              </details>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatLogsForClipboard() {
+      const header = `=== PCMG 2027 Logs de Diagnóstico (${APP_VERSION}) ===\nGerado em: ${new Date().toISOString()}\n`;
+      if (appLogs.length === 0) return `${header}\n(Sem registros)`;
+      return header + '\n' + appLogs.map(entry => {
+        const det = entry.details !== null && entry.details !== undefined
+          ? '\n  details: ' + (typeof entry.details === 'string' ? entry.details : JSON.stringify(entry.details))
+          : '';
+        return `[${entry.ts}] [${entry.level}] [${entry.source}] ${entry.message}${det}`;
+      }).join('\n');
+    }
+
+    document.getElementById('log-filter').addEventListener('change', renderLogs);
+
+    document.getElementById('btn-copy-logs').addEventListener('click', async () => {
+      const text = formatLogsForClipboard();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast('Logs copiados para a área de transferência!');
+      } catch (err) {
+        logEvent('ERROR', 'SYSTEM', 'Falha ao copiar logs para a área de transferência', err);
+        showToast('Não foi possível copiar os logs');
+      }
+    });
+
+    document.getElementById('btn-clear-logs').addEventListener('click', () => {
+      appLogs = [];
+      persistLogs();
+      renderLogs();
+      showToast('Logs limpos');
+    });
+
+    /* ===== Supabase: login + sincronização (public.pcmg_study_progress) ===== */
     const APP_CFG = window.__APP_CONFIG__ || {};
+    const SUPABASE_TABLE = 'pcmg_study_progress';
     let sb = null;
-    let cloudUser = null;
+    let currentUser = null;
     let pushTimer = null;
+    let syncStatus = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
+    let lastSyncAt = null;
 
     try {
       if (APP_CFG.SUPABASE_URL && APP_CFG.SUPABASE_ANON_KEY && window.supabase) {
@@ -1065,52 +1335,146 @@
       }
     } catch (e) {
       sb = null;
+      logEvent('ERROR', 'SYSTEM', 'Erro ao inicializar cliente Supabase', e);
     }
 
-    function updateAuthUI() {
-      document.getElementById('cloud-status').textContent = cloudUser ? `Sincronizado: ${cloudUser.email}` : '';
+    function extractSupabaseError(err) {
+      if (!err) return { message: 'Erro desconhecido' };
+      return {
+        message: err.message || String(err),
+        code: err.code || null,
+        details: err.details || null,
+        hint: err.hint || null,
+        status: err.status || null
+      };
+    }
+
+    function setSyncStatus(nextStatus, syncIso = null) {
+      syncStatus = nextStatus;
+      if (syncIso) lastSyncAt = syncIso;
+      updateSyncUI();
+    }
+
+    function updateSyncUI() {
+      const emailEl = document.getElementById('cfg-user-email');
+      const pillEl = document.getElementById('cfg-sync-pill');
+      const lastEl = document.getElementById('cfg-last-sync');
+      const forceBtn = document.getElementById('btn-force-sync');
+      if (emailEl) emailEl.textContent = currentUser && currentUser.email ? currentUser.email : '—';
+      if (lastEl) lastEl.textContent = lastSyncAt ? formatLogTime(lastSyncAt) : 'Nunca sincronizado';
+      if (forceBtn) forceBtn.disabled = !sb || !currentUser || syncStatus === 'syncing';
+      if (!pillEl) return;
+
+      if (syncStatus === 'syncing') {
+        pillEl.textContent = 'Sincronizando...';
+        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      } else if (syncStatus === 'synced') {
+        pillEl.textContent = 'Sincronizado';
+        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else if (syncStatus === 'error') {
+        pillEl.textContent = 'Erro de sync';
+        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+      } else {
+        pillEl.textContent = 'Aguardando';
+        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
+      }
     }
 
     function scheduleCloudPush() {
-      if (!sb || !cloudUser) return;
+      if (!sb || !currentUser) return;
       clearTimeout(pushTimer);
-      pushTimer = setTimeout(cloudPush, 1500);
+      setSyncStatus('syncing');
+      pushTimer = setTimeout(() => cloudPush(false), 800);
     }
 
-    async function cloudPush() {
-      if (!sb || !cloudUser) return;
+    async function cloudPush(showSuccessToast = false) {
+      if (!sb || !currentUser) return false;
+      setSyncStatus('syncing');
+      const nowIso = new Date().toISOString();
+      if (!state.lastModified) {
+        state.lastModified = nowIso;
+        state.updatedAt = Date.parse(nowIso);
+        persistLocal();
+      }
       try {
-        const { error } = await sb.from('study_progress').upsert({
-          user_id: cloudUser.id,
-          state: state,
-          updated_at: new Date().toISOString()
-        });
-        if (error) throw error;
+        const { error } = await sb
+          .from(SUPABASE_TABLE)
+          .upsert(
+            {
+              user_id: currentUser.id,
+              state_json: state,
+              updated_at: nowIso
+            },
+            { onConflict: 'user_id' }
+          );
+        if (error) {
+          const errInfo = extractSupabaseError(error);
+          logEvent('ERROR', 'SYNC', `Falha no upsert em ${SUPABASE_TABLE}`, errInfo);
+          setSyncStatus('error');
+          showToast('Falha ao sincronizar; dados mantidos neste navegador');
+          return false;
+        }
+        setSyncStatus('synced', nowIso);
+        logEvent('INFO', 'SYNC', `Progresso sincronizado em ${SUPABASE_TABLE}`, { updated_at: nowIso });
+        if (showSuccessToast) showToast('Sincronizado com sucesso!');
+        return true;
       } catch (e) {
+        const errInfo = extractSupabaseError(e);
+        logEvent('ERROR', 'SYNC', `Exceção no upsert em ${SUPABASE_TABLE}`, errInfo);
+        setSyncStatus('error');
         showToast('Falha ao sincronizar; dados mantidos neste navegador');
+        return false;
       }
     }
 
     async function cloudPull() {
-      if (!sb || !cloudUser) return;
+      if (!sb || !currentUser) return;
+      setSyncStatus('syncing');
       try {
-        const { data, error } = await sb.from('study_progress').select('state').eq('user_id', cloudUser.id).maybeSingle();
-        if (error) throw error;
-        if (data && data.state) {
-          const remote = normalizeState(data.state);
-          if (remote.updatedAt >= state.updatedAt) {
+        const { data, error } = await sb
+          .from(SUPABASE_TABLE)
+          .select('state_json, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+        if (error) {
+          const errInfo = extractSupabaseError(error);
+          logEvent('ERROR', 'SYNC', `Falha ao buscar progresso em ${SUPABASE_TABLE}`, errInfo);
+          setSyncStatus('error');
+          showToast('Falha ao carregar progresso da nuvem');
+          return;
+        }
+        if (data && data.state_json) {
+          const remote = normalizeState(data.state_json);
+          const remoteMs = getStateTimestampMs(remote, data.updated_at);
+          const localMs = getStateTimestampMs(state);
+          if (remoteMs >= localMs) {
             state = remote;
             persistLocal();
             initApp();
+            setSyncStatus('synced', data.updated_at || new Date().toISOString());
+            logEvent('INFO', 'SYNC', 'Progresso hidratado da nuvem', { remoteMs, localMs });
             showToast('Progresso carregado da nuvem');
             return;
           }
+          logEvent('INFO', 'SYNC', 'Estado local mais recente que o remoto; enviando atualização', { remoteMs, localMs });
+        } else {
+          logEvent('INFO', 'SYNC', 'Nenhum registro remoto encontrado; inicializando na nuvem');
         }
-        await cloudPush();
+        await cloudPush(false);
       } catch (e) {
-        showToast('Falha ao sincronizar; dados mantidos neste navegador');
+        const errInfo = extractSupabaseError(e);
+        logEvent('ERROR', 'SYNC', `Exceção ao buscar progresso em ${SUPABASE_TABLE}`, errInfo);
+        setSyncStatus('error');
+        showToast('Falha ao carregar progresso da nuvem');
       }
     }
+
+    document.getElementById('btn-force-sync').addEventListener('click', async () => {
+      if (!sb || !currentUser) return;
+      clearTimeout(pushTimer);
+      logEvent('INFO', 'SYNC', 'Sincronização manual solicitada');
+      await cloudPush(true);
+    });
 
     /* ===== Tela de acesso (auth gate) ===== */
     const authScreen = document.getElementById('auth-screen');
@@ -1157,9 +1521,10 @@
       document.getElementById('auth-email').value = '';
       document.getElementById('auth-password').value = '';
       authMsg.className = 'text-sm hidden';
-      cloudUser = null;
+      currentUser = null;
       currentUserId = null;
-      updateAuthUI();
+      lastSyncAt = null;
+      setSyncStatus('idle');
     }
 
     function handleSession(session) {
@@ -1169,8 +1534,11 @@
         showAuthScreen();
         return;
       }
-      cloudUser = user;
-      if (user.id === currentUserId) return;
+      currentUser = user;
+      if (user.id === currentUserId) {
+        updateSyncUI();
+        return;
+      }
       currentUserId = user.id;
       showApp();
       initApp();
@@ -1191,13 +1559,16 @@
         if (mode === 'signup') {
           const { data, error } = await sb.auth.signUp({ email, password });
           if (error) throw error;
+          logEvent('INFO', 'AUTH', 'Cadastro realizado', { email, hasSession: !!data.session });
           if (!data.session) showAuthMsg('Conta criada. Confirme o e-mail recebido e depois clique em Entrar.', true);
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
+          logEvent('INFO', 'AUTH', 'Login com senha realizado', { email });
         }
         document.getElementById('auth-password').value = '';
       } catch (err) {
+        logEvent('ERROR', 'AUTH', `Falha em ${mode}`, extractSupabaseError(err));
         showAuthMsg(err && err.message ? err.message : 'Falha na autenticação.', false);
       } finally {
         buttons.forEach(b => { b.disabled = false; });
@@ -1207,8 +1578,11 @@
     document.getElementById('btn-auth').addEventListener('click', async () => {
       if (!sb) return;
       clearTimeout(pushTimer);
-      await cloudPush();
-      try { await sb.auth.signOut(); } catch (e) {}
+      await cloudPush(false);
+      logEvent('INFO', 'AUTH', 'Logout solicitado pelo usuário');
+      try { await sb.auth.signOut(); } catch (e) {
+        logEvent('ERROR', 'AUTH', 'Erro ao encerrar sessão no Supabase', extractSupabaseError(e));
+      }
       handleSession(null);
     });
     document.getElementById('auth-form').addEventListener('submit', (e) => { e.preventDefault(); authSubmit('signin'); });
@@ -1216,13 +1590,14 @@
 
     if (sb) {
       sb.auth.onAuthStateChange((event, session) => {
+        logEvent('INFO', 'AUTH', `Evento de sessão: ${event}`, { hasUser: !!(session && session.user) });
         if (event === 'INITIAL_SESSION') return;
         setTimeout(() => handleSession(session), 0);
       });
     }
 
     function initApp() {
-      updateAuthUI();
+      updateSyncUI();
       document.getElementById('app-version').textContent = APP_VERSION;
       document.getElementById('header-version').textContent = APP_VERSION;
       document.getElementById('app-updated').textContent = APP_LAST_UPDATED;
@@ -1230,25 +1605,38 @@
       renderEdital();
       syncTafInputs();
       renderErrors();
+      renderLogs();
       updateKPIs();
       updateTimerUI();
-      switchTab(state.activeTab || 'cronograma');
+      switchTab(state.activeTab || 'cronograma', true);
       lucide.createIcons();
     }
 
     async function bootAuth() {
       document.getElementById('auth-version').textContent = APP_VERSION;
       lucide.createIcons();
+      logEvent('INFO', 'SYSTEM', `Inicialização do app (${APP_VERSION})`, {
+        supabaseUrlPresent: !!APP_CFG.SUPABASE_URL,
+        supabaseKeyPresent: !!APP_CFG.SUPABASE_ANON_KEY,
+        supabaseSdkLoaded: !!window.supabase
+      });
       if (!sb) {
+        logEvent('WARN', 'AUTH', 'Configuração do Supabase ausente ou incompleta');
         showAuthScreen();
         showAuthMsg('Serviço de acesso indisponível.', false);
         document.querySelectorAll('#auth-form input, #auth-form button').forEach(el => { el.disabled = true; });
         return;
       }
       try {
-        const { data } = await sb.auth.getSession();
+        const { data, error } = await sb.auth.getSession();
+        if (error) {
+          logEvent('ERROR', 'AUTH', 'Erro ao verificar sessão inicial', extractSupabaseError(error));
+          handleSession(null);
+          return;
+        }
         handleSession(data.session);
       } catch (e) {
+        logEvent('ERROR', 'AUTH', 'Exceção ao verificar sessão inicial', extractSupabaseError(e));
         handleSession(null);
       }
     }
