@@ -7,7 +7,10 @@
   - Tailwind CSS 3.4.17 — `https://cdn.tailwindcss.com/3.4.17`
   - Chart.js 4.4.1 — `https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js`
   - Lucide 0.460.0 — `https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js`
+  - Supabase JS 2.49.1 — `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js`
   - Fonte Inter (Google Fonts, pesos 400–800)
+- **Configuração:** `config.js` (ignorado pelo git) é gerado no deploy com as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` do GitHub. Se ausente, o app funciona offline só com `localStorage`.
+- **Versionamento:** `APP_VERSION` e `APP_LAST_UPDATED` ficam no topo do script e aparecem no rodapé da página.
 - **Paleta:** slate (base) + amber (destaque), visual inspirado em polícia.
 - **Mobile-first:**
   - `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
@@ -20,6 +23,10 @@
 - **`localStorage`** sempre dentro de `try/catch` (chave `pcmg_2027_study_state_v1`).
 - **Delegação de eventos** nas listas dinâmicas (dias, tópicos, erros).
 - **Segurança:** texto digitado pelo usuário é escapado antes de ir ao DOM. Nenhum segredo, token ou credencial no código.
+
+## Fluxo de Entrega
+
+- Ao final de cada tarefa: `git commit`, `git push` na `main` e deploy (o push dispara o workflow `deploy.yml`).
 
 ## 2. Funcionalidades e Regras de Negócio
 
@@ -48,6 +55,12 @@
 - Alternância Masculino/Feminino.
 - Tabelas de pontuação exatas para Flexão 60s, Corrida 50m, Impulsão Horizontal e Cooper 12 min.
 - **APTO** exige no mínimo **2 pontos em cada teste** e **60 pontos no total** (máximo 100).
+
+### Conta e Sincronização (Supabase, opcional)
+- Login e cadastro por e-mail/senha em modal da própria página; só aparece se `config.js` tiver URL e anon key.
+- O progresso inteiro vai para a tabela `study_progress` (um registro por usuário, RLS ativo; SQL em `supabase/schema.sql`).
+- Regra de conflito: vence o estado com `updatedAt` mais recente. `localStorage` continua como cache e fallback offline.
+- Nunca usar a chave `service_role` no front-end.
 
 ### Caderno de Erros e Backup
 - Adicionar, filtrar por disciplina e excluir anotações.

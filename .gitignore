@@ -1,0 +1,3 @@
+# Configuração local do Supabase (gerada no deploy pelo GitHub Actions)
+config.js
+_site/
