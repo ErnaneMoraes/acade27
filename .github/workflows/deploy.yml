@@ -26,9 +26,14 @@ jobs:
 
       - name: Generate config.js from repository variables
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY }}
         run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::SUPABASE_URL / SUPABASE_ANON_KEY vazios. Crie-os em Settings > Secrets and variables > Actions (Variables) no repositorio."
+          else
+            echo "Supabase config presente (URL ${#SUPABASE_URL} chars, key ${#SUPABASE_ANON_KEY} chars)."
+          fi
           cat > config.js <<EOF
           window.__APP_CONFIG__ = {
             SUPABASE_URL: "${SUPABASE_URL}",
