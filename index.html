@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCMG 2027 — Painel de Estudos (Investigador)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body { max-width: 100%; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-btn[aria-selected="true"] {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .week-btn[aria-selected="true"] {
+      background-color: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+    /* Abas roláveis horizontalmente em telas estreitas, sem barra visível */
+    .tabs-scroll { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg transition-opacity duration-300" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Salvo com sucesso</span>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-400/30">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </span>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">PCMG 2027 • Investigador de Polícia I</h1>
+            <p class="text-xs sm:text-sm text-slate-300">2.403 vagas previstas • Meta: 1h/dia (40/20) • Perfil: Sistemas de Informação</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+          <input id="input-import" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="btn-reset-confirm" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-xs font-medium text-rose-200 border border-rose-800/60 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zerar Dados
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="max-w-6xl mx-auto px-4 pb-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400 font-medium">Dias Concluídos (Metas 1–4)</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span id="kpi-days" class="text-2xl font-bold text-white">0/28</span>
+          <span id="kpi-days-pct" class="text-xs font-semibold text-emerald-400">0%</span>
+        </div>
+      </div>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400 font-medium">Edital Verticalizado</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span id="kpi-topics" class="text-2xl font-bold text-white">0/36</span>
+          <span id="kpi-topics-pct" class="text-xs font-semibold text-amber-400">0%</span>
+        </div>
+      </div>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400 font-medium">Desempenho em Questões</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span id="kpi-accuracy" class="text-2xl font-bold text-white">0%</span>
+          <span id="kpi-questions-count" class="text-xs text-slate-400">0 feitas</span>
+        </div>
+      </div>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+        <div class="text-xs text-slate-400 font-medium">Simulador TAF (Anexo III)</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span id="kpi-taf-score" class="text-2xl font-bold text-white">0 pts</span>
+          <span id="kpi-taf-status" class="text-xs font-semibold text-rose-400">INAPTO</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="tabs-scroll max-w-6xl mx-auto px-4 py-2.5 flex flex-nowrap overflow-x-auto gap-2" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" aria-selected="true" data-tab="cronograma" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i> Cronograma (Metas 1–4)
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="edital" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="list-checks" class="w-4 h-4"></i> Edital Verticalizado
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="taf" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="activity" class="w-4 h-4"></i> Simulador TAF
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="erros" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="book-open-check" class="w-4 h-4"></i> Caderno de Erros
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 min-w-0">
+
+    <!-- TAB 1: CRONOGRAMA -->
+    <section id="panel-cronograma" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Timer Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Timer 1h/Dia (Método 40/20)</h2>
+              <span id="timer-phase-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Teoria / Lei Seca</span>
+            </div>
+            <div id="timer-display" class="text-5xl font-extrabold text-slate-900 tracking-tight my-4 tabular-nums">40:00</div>
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <button type="button" data-preset="40" class="preset-btn px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">40m Teoria</button>
+              <button type="button" data-preset="20" class="preset-btn px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">20m Questões</button>
+              <button type="button" data-preset="30" class="preset-btn px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">30m Bloco</button>
+              <button type="button" data-preset="60" class="preset-btn px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">60m Direto</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="timer-toggle" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              <i data-lucide="play" class="w-4 h-4"></i> Iniciar
+            </button>
+            <button id="timer-reset" type="button" class="inline-flex items-center justify-center px-3.5 py-2.5 min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition" aria-label="Reiniciar timer">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Week Selector & Strategy Card -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Metas Semanais — Ciclo Inicial (28 dias)</h2>
+            <p class="text-sm text-slate-600 mt-1">Sua graduação em Sistemas de Informação reduz o tempo necessário em Informática e RLM (14 questões) para focar em Direito, Português, Lei Orgânica e Forenses.</p>
+            <div class="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-2" id="week-selector">
+              <button type="button" data-week="1" aria-selected="true" class="week-btn px-4 py-2 min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Meta 1 (Sem 1)</button>
+              <button type="button" data-week="2" aria-selected="false" class="week-btn px-4 py-2 min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Meta 2 (Sem 2)</button>
+              <button type="button" data-week="3" aria-selected="false" class="week-btn px-4 py-2 min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Meta 3 (Sem 3)</button>
+              <button type="button" data-week="4" aria-selected="false" class="week-btn px-4 py-2 min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Meta 4 (Sem 4)</button>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="week-summary-text">Meta 1: Diagnóstico e Primeiros Passos</span>
+            <span id="week-progress-badge" class="font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg">0/7 dias concluídos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Days List -->
+      <div id="schedule-days" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 2: EDITAL VERTICALIZADO -->
+    <section id="panel-edital" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm min-w-0">
+          <h2 class="text-base font-bold text-slate-900">Peso na Prova (70 Questões)</h2>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Referência: Edital nº 04/2024 (FGV). Mínimo: 35 pts.</p>
+          <div class="relative h-72 w-full">
+            <canvas id="subjectsChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Filtrar Disciplinas e Tópicos</h2>
+            <p class="text-sm text-slate-600 mt-1">Marque os tópicos conforme concluir a teoria e a primeira bateria de questões.</p>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="edital-search" type="text" placeholder="Buscar tópico (ex: Inquérito, TCP/IP, Dolo)..." class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              <select id="edital-filter" class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="all">Todas as estratégias (12 disciplinas)</option>
+                <option value="Ataque Máximo">Ataque Máximo (Português & Lei Orgânica)</option>
+                <option value="Base + Lei Seca">Base + Lei Seca (Direitos)</option>
+                <option value="Forense & DH">Forense & Direitos Humanos</option>
+                <option value="Manutenção (SI)">Manutenção / Questões (Perfil SI)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+            <div class="bg-slate-50 rounded-xl p-2.5">
+              <div class="text-xs text-slate-500">Módulo I (Básicos)</div>
+              <div class="text-sm font-bold text-slate-900">30 questões</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5">
+              <div class="text-xs text-slate-500">Módulo II (Específicos)</div>
+              <div class="text-sm font-bold text-slate-900">40 questões</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-amber-50 rounded-xl p-2.5">
+              <div class="text-xs text-amber-700">1º Desempate</div>
+              <div class="text-sm font-bold text-amber-900">Noções de Direito</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="edital-list" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 3: SIMULADOR TAF -->
+    <section id="panel-taf" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Simulador dos Exames Biofísicos (TAF — Anexo III)</h2>
+            <p class="text-sm text-slate-600">Regra eliminatória: mínimo de <strong>2 pontos</strong> em cada teste e <strong>60 pontos</strong> no total (máximo 100).</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <button type="button" data-sex="M" class="sex-btn px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-sm font-semibold bg-slate-900 text-white transition">Masculino</button>
+            <button type="button" data-sex="F" class="sex-btn px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Feminino</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="taf-flexao" class="text-sm font-bold text-slate-800">1. Flexão de Braço (60 seg)</label>
+              <span id="taf-flexao-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
+            </div>
+            <input id="taf-flexao" type="range" min="0" max="32" step="1" value="18" class="w-full min-h-[44px] accent-slate-900" />
+            <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
+              <span>Marca: <strong id="taf-flexao-val" class="text-slate-900">18 repetições</strong></span>
+              <span id="taf-flexao-min">Mínimo: 16 rep. (2 pts)</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="taf-corrida50" class="text-sm font-bold text-slate-800">2. Corrida 50 metros rasos</label>
+              <span id="taf-corrida50-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
+            </div>
+            <input id="taf-corrida50" type="range" min="7.5" max="12.5" step="0.1" value="9.0" class="w-full min-h-[44px] accent-slate-900" />
+            <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
+              <span>Marca: <strong id="taf-corrida50-val" class="text-slate-900">9.0 s</strong></span>
+              <span id="taf-corrida50-min">Máximo: 10.3s (2 pts)</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="taf-impulsao" class="text-sm font-bold text-slate-800">3. Impulsão Horizontal</label>
+              <span id="taf-impulsao-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
+            </div>
+            <input id="taf-impulsao" type="range" min="1.10" max="2.50" step="0.01" value="1.95" class="w-full min-h-[44px] accent-slate-900" />
+            <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
+              <span>Marca: <strong id="taf-impulsao-val" class="text-slate-900">1.95 m</strong></span>
+              <span id="taf-impulsao-min">Mínimo: 1.65m (2 pts)</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="taf-cooper" class="text-sm font-bold text-slate-800">4. Teste de Cooper (12 min)</label>
+              <span id="taf-cooper-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
+            </div>
+            <input id="taf-cooper" type="range" min="1100" max="2800" step="10" value="2150" class="w-full min-h-[44px] accent-slate-900" />
+            <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
+              <span>Marca: <strong id="taf-cooper-val" class="text-slate-900">2150 m</strong></span>
+              <span id="taf-cooper-min">Mínimo: 1401m (2 pts)</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="taf-result-box" class="mt-6 p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50 border-emerald-200">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Resultado Simulado</div>
+            <div id="taf-result-headline" class="text-xl font-extrabold text-emerald-800">APTO — 54 pontos</div>
+            <p id="taf-result-detail" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-xs text-slate-500">Meta segura recomendada</div>
+            <div class="text-sm font-bold text-slate-800">70+ pontos</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CADERNO DE ERROS -->
+    <section id="panel-erros" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">Caderno de Erros e Pegadinhas da Banca</h2>
+        <p class="text-sm text-slate-600 mt-1">Anote o motivo dos erros nas baterias de questões para revisar todo domingo (30 min).</p>
+        <form id="error-form" class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+          <select id="error-subject" class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900" required>
+            <option value="Língua Portuguesa">Língua Portuguesa</option>
+            <option value="Lei Orgânica PCMG">Lei Orgânica PCMG</option>
+            <option value="Direito Penal">Direito Penal</option>
+            <option value="Processo Penal">Processo Penal</option>
+            <option value="Direito Constitucional">Direito Constitucional</option>
+            <option value="Direito Administrativo">Direito Administrativo</option>
+            <option value="Legislação Extravagante">Legislação Extravagante</option>
+            <option value="Medicina Legal">Medicina Legal</option>
+            <option value="Criminologia">Criminologia</option>
+            <option value="Direitos Humanos">Direitos Humanos</option>
+            <option value="Informática Básica">Informática Básica</option>
+            <option value="RLM">RLM</option>
+          </select>
+          <input id="error-note" type="text" placeholder="Ex: Diferença entre desistência voluntária e arrependimento eficaz (Art. 15 CP)" class="md:col-span-2 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" required />
+          <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Registrar Erro
+          </button>
+        </form>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-sm font-bold text-slate-700">Anotações Salvas (<span id="error-count">0</span>)</h3>
+        <select id="error-filter" class="px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 text-xs bg-white max-w-full">
+          <option value="all">Todas as disciplinas</option>
+        </select>
+      </div>
+      <div id="error-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Confirmação para Zerar -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl space-y-4">
+      <h3 id="reset-title" class="text-lg font-bold text-slate-900">Zerar todo o progresso?</h3>
+      <p class="text-sm text-slate-600">Isso apagará dias concluídos, tópicos marcados, desempenho em questões e anotações do caderno de erros neste navegador.</p>
+      <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+        <button id="reset-cancel" type="button" class="px-4 py-2 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700">Cancelar</button>
+        <button id="reset-confirm" type="button" class="px-4 py-2 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white">Sim, zerar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pcmg_2027_study_state_v1';
+
+    const SCHEDULE_DATA = {
+      1: {
+        title: 'Meta 1: Diagnóstico e Primeiros Passos',
+        days: [
+          { id: 'm1-seg', day: 'Segunda', subject: 'Língua Portuguesa', topic: 'Diagnóstico + Tipos textuais (narrativo, descritivo, dissertativo) e Coerência/Coesão (1.1.1 e 1.1.2)', split: '40m teoria + 20m questões FGV' },
+          { id: 'm1-ter', day: 'Terça', subject: 'Direito Penal', topic: 'Princípios penais constitucionais, Tempo e lugar do crime, Contagem de prazo (3.1 a 3.3)', split: '40m teoria/CP + 20m questões' },
+          { id: 'm1-qua', day: 'Quarta', subject: 'Direito Constitucional', topic: 'Princípios Fundamentais — Arts. 1º ao 4º da CF/88 (item 2.2)', split: '40m lei seca + 20m questões' },
+          { id: 'm1-qui', day: 'Quinta', subject: 'Lei Orgânica + Extravagante', topic: 'LC nº 129/2013 (Disposições Preliminares e Competência) + Lei nº 8.072/90 (Crimes Hediondos)', split: '30m LC 129 + 30m Lei 8.072' },
+          { id: 'm1-sex', day: 'Sexta', subject: 'Medicina Legal', topic: 'Perícias e Peritos — Documentos médico-legais e Quesitos oficiais (7.1 a 7.1.5)', split: '40m teoria + 20m questões' },
+          { id: 'm1-sab', day: 'Sábado', subject: 'Direitos Humanos + TI', topic: 'Teoria Geral e Processo Histórico de DH (6.1 e 6.2) + Bateria de Redes (TCP/IP, DNS, DHCP — 3.3)', split: '30m DH + 30m questões Redes' },
+          { id: 'm1-dom', day: 'Domingo', subject: 'Revisão Ativa', topic: 'Erros da Meta 1 + Mini-simulado misto dos tópicos da semana', split: '30m caderno erros + 30m (20 questões)' }
+        ]
+      },
+      2: {
+        title: 'Meta 2: Construindo a Base Jurídica e Forense',
+        days: [
+          { id: 'm2-seg', day: 'Segunda', subject: 'Língua Portuguesa', topic: 'Semântica — Sinonímia, antonímia, polissemia, denotação e conotação (1.2.3)', split: '40m teoria + 20m questões FGV' },
+          { id: 'm2-ter', day: 'Terça', subject: 'Processo Penal', topic: 'Inquérito Policial — Histórico, natureza, instauração e diligências (arts. 4º ao 23 CPP — 4.2)', split: '40m CPP seco + 20m questões' },
+          { id: 'm2-qua', day: 'Quarta', subject: 'Direito Administrativo', topic: 'Administração Pública — Conceito, princípios (LIMPE) e Direta/Indireta (1.1.1)', split: '40m teoria + 20m questões' },
+          { id: 'm2-qui', day: 'Quinta', subject: 'Lei Orgânica + Extravagante', topic: 'LC nº 129/2013 (Estrutura Orgânica e Chefia) + Lei nº 11.340/06 (Maria da Penha — parte 1)', split: '30m LC 129 + 30m Maria da Penha' },
+          { id: 'm2-sex', day: 'Sexta', subject: 'Criminologia', topic: 'Conceito, objeto, método, sistema e funções da Criminologia (8.1)', split: '40m teoria + 20m questões' },
+          { id: 'm2-sab', day: 'Sábado', subject: 'Direitos Humanos + RLM', topic: 'Sistema Global e Interamericano (6.3) + Bateria de Lógica Proposicional (2.1)', split: '30m DH + 30m questões RLM' },
+          { id: 'm2-dom', day: 'Domingo', subject: 'Revisão Ativa', topic: 'Erros da Meta 2 + Mini-simulado misto (foco em CPP e Administrativa)', split: '30m caderno erros + 30m (20 questões)' }
+        ]
+      },
+      3: {
+        title: 'Meta 3: Aprofundamento em Teoria do Crime e Estado',
+        days: [
+          { id: 'm3-seg', day: 'Segunda', subject: 'Língua Portuguesa', topic: 'Sintaxe da oração e do período + Pontuação e efeitos de sentido (1.2.4 e 1.2.5)', split: '40m teoria + 20m questões FGV' },
+          { id: 'm3-ter', day: 'Terça', subject: 'Direito Penal', topic: 'Conceito de crime, Fato típico, Dolo e culpa, Consumação e tentativa (3.4, 5.2.2, 5.2.3, 5.2.6)', split: '40m teoria/CP + 20m questões' },
+          { id: 'm3-qua', day: 'Quarta', subject: 'Direito Constitucional', topic: 'Direitos e Garantias Fundamentais — Art. 5º da CF/88 (2.3 a 2.5)', split: '40m CF/88 seca + 20m questões' },
+          { id: 'm3-qui', day: 'Quinta', subject: 'Lei Orgânica + Extravagante', topic: 'LC nº 129/2013 (Superintendências e ACADEPOL) + Lei nº 11.340/06 (Medidas Protetivas)', split: '30m LC 129 + 30m Maria da Penha' },
+          { id: 'm3-sex', day: 'Sexta', subject: 'Medicina Legal', topic: 'Traumatologia Médico-Legal — Lesões corporais e Energias Mecânicas (7.3.1 e 7.3.2)', split: '40m teoria + 20m questões' },
+          { id: 'm3-sab', day: 'Sábado', subject: 'Direitos Humanos + TI', topic: 'CF/88 e Tratados Internacionais de DH (6.4) + Bateria Segurança, PGP, ICP-Brasil e LGPD (3.7 e 3.8)', split: '30m DH + 30m questões Segurança' },
+          { id: 'm3-dom', day: 'Domingo', subject: 'Revisão Ativa', topic: 'Erros das Metas 1 a 3 + Mini-simulado cumulativo', split: '30m caderno erros + 30m (25 questões)' }
+        ]
+      },
+      4: {
+        title: 'Meta 4: Consolidação do 1º Ciclo',
+        days: [
+          { id: 'm4-seg', day: 'Segunda', subject: 'Língua Portuguesa', topic: 'Redação Oficial — Princípios, pronomes de tratamento, ofício, memorando e relatório (1.1.4)', split: '40m Manual/teoria + 20m questões' },
+          { id: 'm4-ter', day: 'Terça', subject: 'Processo Penal', topic: 'Ação Penal — Pública incondicionada, condicionada e privada (arts. 24 ao 62 CPP — 4.3)', split: '40m CPP seco + 20m questões' },
+          { id: 'm4-qua', day: 'Quarta', subject: 'Direito Administrativo', topic: 'Poderes da Administração — Hierárquico, Disciplinar, Regulamentar e de Polícia (1.1.4)', split: '40m teoria + 20m questões' },
+          { id: 'm4-qui', day: 'Quinta', subject: 'Lei Orgânica + Extravagante', topic: 'LC nº 129/2013 (Prerrogativas e Direitos dos Policiais) + Lei nº 11.343/06 (Lei de Drogas — parte 1)', split: '30m LC 129 + 30m Lei de Drogas' },
+          { id: 'm4-sex', day: 'Sexta', subject: 'Criminologia', topic: 'Fundamentos históricos — Escola Clássica e Criminologia Positivista (8.2)', split: '40m teoria + 20m questões' },
+          { id: 'm4-sab', day: 'Sábado', subject: 'Direitos Humanos + RLM', topic: 'Democracia, Cidadania e Grupos Vulneráveis (6.5 e 6.6) + Equivalências e Conjuntos (2.1 e 2.2)', split: '30m DH + 30m questões RLM' },
+          { id: 'm4-dom', day: 'Domingo', subject: 'Fechamento do Mês', topic: 'Simulado de 35 questões (meia prova oficial) cronometrado + correção', split: '45m simulado + 15m correção' }
+        ]
+      }
+    };
+
+    const SUBJECTS_DATA = [
+      { id: 'port', name: 'Língua Portuguesa', questions: 10, strategy: 'Ataque Máximo', topics: [
+        { id: 'port-t1', label: '1.1.1–1.1.3 Interpretação, Tipos Textuais, Coerência e Coesão' },
+        { id: 'port-t2', label: '1.1.4 Redação Oficial (Ofício, Memorando, Relatório, Pronomes)' },
+        { id: 'port-t3', label: '1.2.3 Semântica, Denotação/Conotação e Figuras de Linguagem' },
+        { id: 'port-t4', label: '1.2.4–1.2.5 Pontuação, Sintaxe, Concordância e Regência' }
+      ]},
+      { id: 'info', name: 'Informática Básica', questions: 8, strategy: 'Manutenção (SI)', topics: [
+        { id: 'info-t1', label: '3.1–3.2 Windows 10, Linux, Diretórios e Permissões' },
+        { id: 'info-t2', label: '3.3–3.4 Redes TCP/IP, DNS, DHCP, SNMP e Navegadores' },
+        { id: 'info-t3', label: '3.6 Microsoft Office 2016 e LibreOffice 7.1.6 (Atalhos/Fórmulas)' },
+        { id: 'info-t4', label: '3.7–3.9 Segurança, PGP, ICP-Brasil, LGPD e Software Livre' }
+      ]},
+      { id: 'rlm', name: 'Raciocínio Lógico-Matemático', questions: 6, strategy: 'Manutenção (SI)', topics: [
+        { id: 'rlm-t1', label: '2.1–2.2 Lógica Proposicional, Equivalências e Conjuntos' },
+        { id: 'rlm-t2', label: '2.3–2.5 Porcentagem, Juros, Proporcionalidade e Medidas' },
+        { id: 'rlm-t3', label: '2.10–2.12 Contagem, Probabilidade, Geometria e Estatística' }
+      ]},
+      { id: 'lo', name: 'Lei Orgânica da PCMG', questions: 6, strategy: 'Ataque Máximo', topics: [
+        { id: 'lo-t1', label: '4.1 Lei Estadual nº 5.406/1969 (Regime Disciplinar e Sindicância)' },
+        { id: 'lo-t2', label: '4.2.1–4.2.2 LC nº 129/2013 (Competência e Estrutura Orgânica)' },
+        { id: 'lo-t3', label: '4.2.3–4.2.4 Estatuto dos Policiais Civis, Prerrogativas e Carreira' }
+      ]},
+      { id: 'adm', name: 'Direito Administrativo', questions: 6, strategy: 'Base + Lei Seca', topics: [
+        { id: 'adm-t1', label: '1.1.1–1.1.2 Administração Pública e Agentes Públicos' },
+        { id: 'adm-t2', label: '1.1.3 Lei nº 8.429/92 (Improbidade Administrativa)' },
+        { id: 'adm-t3', label: '1.1.4–1.1.5 Poderes e Atos Administrativos (Anulação/Revogação)' },
+        { id: 'adm-t4', label: '1.1.6–1.1.8 Serviços Públicos e Responsabilidade Civil do Estado' }
+      ]},
+      { id: 'const', name: 'Direito Constitucional', questions: 6, strategy: 'Base + Lei Seca', topics: [
+        { id: 'const-t1', label: '2.1–2.6 Princípios, Direitos Individuais, Coletivos e Sociais' },
+        { id: 'const-t2', label: '2.7 Organização do Estado e Administração Pública' },
+        { id: 'const-t3', label: '2.8–2.9 Funções Essenciais à Justiça e Segurança Pública (Art. 144)' }
+      ]},
+      { id: 'penal', name: 'Direito Penal', questions: 5, strategy: 'Base + Lei Seca', topics: [
+        { id: 'penal-t1', label: '3.1–3.5 Princípios, Aplicação da Lei Penal e Teoria do Crime' },
+        { id: 'penal-t2', label: '3.7.1–3.7.2 Crimes contra a Pessoa e contra o Patrimônio' },
+        { id: 'penal-t3', label: '3.7.3–3.7.4 Crimes contra a Dignidade Sexual e Adm. Pública' }
+      ]},
+      { id: 'cpp', name: 'Direito Processual Penal', questions: 5, strategy: 'Base + Lei Seca', topics: [
+        { id: 'cpp-t1', label: '4.1–4.2 Garantias Processuais e Inquérito Policial (Arts. 4º–23)' },
+        { id: 'cpp-t2', label: '4.3–4.4 Ação Penal (Arts. 24–62) e Prisão em Flagrante / Cautelares' },
+        { id: 'cpp-t3', label: '4.5 Teoria Geral da Prova Penal e Cadeia de Custódia' }
+      ]},
+      { id: 'ext', name: 'Legislação Extravagante', questions: 4, strategy: 'Base + Lei Seca', topics: [
+        { id: 'ext-t1', label: '5.7.1–5.7.5 LEP, Hediondos, Ordem Tributária, Interceptação e CTB' },
+        { id: 'ext-t2', label: '5.7.6–5.7.8 Desarmamento, Maria da Penha e Lei de Drogas' },
+        { id: 'ext-t3', label: '5.7.9–5.7.11 Crime Organizado, Abuso de Autoridade e Anticrime' }
+      ]},
+      { id: 'med', name: 'Noções de Medicina Legal', questions: 5, strategy: 'Forense & DH', topics: [
+        { id: 'med-t1', label: '7.1–7.2 Perícias, Documentos Médico-Legais e Antropologia' },
+        { id: 'med-t2', label: '7.3 Traumatologia (Lesões, Energias Mecânicas, Químicas e Asfixias)' },
+        { id: 'med-t3', label: '7.4–7.6 Tanatologia, Sexologia e Psicopatologia Médico-Legal' }
+      ]},
+      { id: 'crim', name: 'Noções de Criminologia', questions: 5, strategy: 'Forense & DH', topics: [
+        { id: 'crim-t1', label: '8.1–8.2 Conceito, Método e Escolas (Clássica e Positivista)' },
+        { id: 'crim-t2', label: '8.3–8.6 Anomia, Subculturas Criminais e Labeling Approach' },
+        { id: 'crim-t3', label: '8.7–8.14 Criminologia Crítica, Reconhecimento e Segurança Século XXI' }
+      ]},
+      { id: 'dh', name: 'Noções de Direitos Humanos', questions: 4, strategy: 'Forense & DH', topics: [
+        { id: 'dh-t1', label: '6.1–6.4 Teoria Geral, Sistema Global/Interamericano e CF/88' },
+        { id: 'dh-t2', label: '6.5–6.10 Grupos Vulneráveis, PNDH, Agenda 2030 e Segurança Pública' }
+      ]}
+    ];
+
+    const TAF_TABLES = {
+      M: {
+        flexao: [ {min:28,pts:25},{min:27,pts:24},{min:26,pts:22},{min:25,pts:20},{min:24,pts:18},{min:23,pts:16},{min:22,pts:14},{min:21,pts:12},{min:20,pts:10},{min:19,pts:8},{min:18,pts:6},{min:17,pts:4},{min:16,pts:2} ],
+        corrida50: [ {max:7.9,pts:25},{max:8.1,pts:24},{max:8.3,pts:22},{max:8.5,pts:20},{max:8.7,pts:18},{max:8.9,pts:16},{max:9.1,pts:14},{max:9.3,pts:12},{max:9.5,pts:10},{max:9.7,pts:8},{max:9.9,pts:6},{max:10.1,pts:4},{max:10.3,pts:2} ],
+        impulsao: [ {min:2.37,pts:25},{min:2.31,pts:24},{min:2.25,pts:22},{min:2.19,pts:20},{min:2.13,pts:18},{min:2.07,pts:16},{min:2.01,pts:14},{min:1.95,pts:12},{min:1.89,pts:10},{min:1.83,pts:8},{min:1.77,pts:6},{min:1.71,pts:4},{min:1.65,pts:2} ],
+        cooper: [ {min:2601,pts:25},{min:2501,pts:24},{min:2401,pts:22},{min:2301,pts:20},{min:2201,pts:18},{min:2101,pts:16},{min:2001,pts:14},{min:1901,pts:12},{min:1801,pts:10},{min:1701,pts:8},{min:1601,pts:6},{min:1501,pts:4},{min:1401,pts:2} ],
+        mins: { flexao: 'Mínimo: 16 rep. (2 pts)', corrida50: 'Máximo: 10.3s (2 pts)', impulsao: 'Mínimo: 1.65m (2 pts)', cooper: 'Mínimo: 1401m (2 pts)' }
+      },
+      F: {
+        flexao: [ {min:21,pts:25},{min:20,pts:24},{min:19,pts:22},{min:18,pts:20},{min:17,pts:18},{min:16,pts:16},{min:15,pts:14},{min:14,pts:12},{min:13,pts:10},{min:12,pts:8},{min:11,pts:6},{min:10,pts:4},{min:9,pts:2} ],
+        corrida50: [ {max:9.5,pts:25},{max:9.7,pts:24},{max:9.9,pts:22},{max:10.1,pts:20},{max:10.3,pts:18},{max:10.5,pts:16},{max:10.7,pts:14},{max:10.9,pts:12},{max:11.1,pts:10},{max:11.3,pts:8},{max:11.5,pts:6},{max:11.7,pts:4},{max:11.9,pts:2} ],
+        impulsao: [ {min:1.97,pts:25},{min:1.91,pts:24},{min:1.85,pts:22},{min:1.79,pts:20},{min:1.73,pts:18},{min:1.67,pts:16},{min:1.61,pts:14},{min:1.55,pts:12},{min:1.49,pts:10},{min:1.43,pts:8},{min:1.37,pts:6},{min:1.31,pts:4},{min:1.25,pts:2} ],
+        cooper: [ {min:2501,pts:25},{min:2401,pts:24},{min:2301,pts:22},{min:2201,pts:20},{min:2101,pts:18},{min:2001,pts:16},{min:1901,pts:14},{min:1801,pts:12},{min:1701,pts:10},{min:1601,pts:8},{min:1501,pts:6},{min:1401,pts:4},{min:1301,pts:2} ],
+        mins: { flexao: 'Mínimo: 9 rep. (2 pts)', corrida50: 'Máximo: 11.9s (2 pts)', impulsao: 'Mínimo: 1.25m (2 pts)', cooper: 'Mínimo: 1301m (2 pts)' }
+      }
+    };
+
+    const defaultState = () => ({
+      activeTab: 'cronograma',
+      activeWeek: 1,
+      completedDays: {},
+      dayStats: {},
+      completedTopics: {},
+      taf: { sex: 'M', flexao: 18, corrida50: 9.0, impulsao: 1.95, cooper: 2150 },
+      errors: []
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function normalizeState(parsed) {
+      const base = defaultState();
+      if (!parsed || typeof parsed !== 'object') return base;
+      const merged = { ...base, ...parsed, taf: { ...base.taf, ...(parsed.taf || {}) } };
+      if (!Array.isArray(merged.errors)) merged.errors = [];
+      if (![1, 2, 3, 4].includes(Number(merged.activeWeek))) merged.activeWeek = 1;
+      merged.activeWeek = Number(merged.activeWeek);
+      if (!['cronograma', 'edital', 'taf', 'erros'].includes(merged.activeTab)) merged.activeTab = 'cronograma';
+      ['completedDays', 'dayStats', 'completedTopics'].forEach(k => {
+        if (!merged[k] || typeof merged[k] !== 'object') merged[k] = {};
+      });
+      return merged;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let subjectsChartInstance = null;
+
+    function saveState(showToastMsg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (showToastMsg) showToast(showToastMsg);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    let timerSeconds = 40 * 60;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+      const btn = document.getElementById('timer-toggle');
+      btn.innerHTML = timerRunning
+        ? '<i data-lucide="pause" class="w-4 h-4"></i> Pausar'
+        : '<i data-lucide="play" class="w-4 h-4"></i> Iniciar';
+      lucide.createIcons();
+    }
+
+    function setTimerPreset(minutes) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = minutes * 60;
+      const badge = document.getElementById('timer-phase-badge');
+      badge.textContent = minutes === 20 ? 'Bateria de Questões' : minutes === 40 ? 'Teoria / Lei Seca' : minutes === 30 ? 'Bloco Misto' : 'Sessão Completa 1h';
+      updateTimerUI();
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTimerPreset(Number(btn.dataset.preset)));
+    });
+
+    document.getElementById('timer-toggle').addEventListener('click', () => {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        updateTimerUI();
+      } else {
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            playBeep();
+            showToast('Bloco de estudo finalizado!');
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById('timer-reset').addEventListener('click', () => setTimerPreset(40));
+
+    function calcTafScore() {
+      const t = TAF_TABLES[state.taf.sex] || TAF_TABLES.M;
+      const getPtsMin = (arr, val) => { for (const row of arr) if (val >= row.min) return row.pts; return 0; };
+      const getPtsMax = (arr, val) => { for (const row of arr) if (val <= row.max) return row.pts; return 0; };
+      const pFlex = getPtsMin(t.flexao, Number(state.taf.flexao));
+      const p50 = getPtsMax(t.corrida50, Number(state.taf.corrida50));
+      const pImp = getPtsMin(t.impulsao, Number(state.taf.impulsao));
+      const pCoop = getPtsMin(t.cooper, Number(state.taf.cooper));
+      const total = pFlex + p50 + pImp + pCoop;
+      const allMin = pFlex >= 2 && p50 >= 2 && pImp >= 2 && pCoop >= 2;
+      const apto = allMin && total >= 60;
+      return { pFlex, p50, pImp, pCoop, total, allMin, apto };
+    }
+
+    function updateKPIs() {
+      const doneDays = Object.values(state.completedDays).filter(Boolean).length;
+      document.getElementById('kpi-days').textContent = `${doneDays}/28`;
+      document.getElementById('kpi-days-pct').textContent = `${Math.round((doneDays / 28) * 100)}%`;
+
+      const totalTopics = SUBJECTS_DATA.reduce((acc, s) => acc + s.topics.length, 0);
+      const doneTopics = Object.values(state.completedTopics).filter(Boolean).length;
+      document.getElementById('kpi-topics').textContent = `${doneTopics}/${totalTopics}`;
+      document.getElementById('kpi-topics-pct').textContent = `${Math.round((doneTopics / totalTopics) * 100)}%`;
+
+      let qTotal = 0;
+      let qCorrect = 0;
+      Object.values(state.dayStats).forEach(st => {
+        qTotal += Number(st.total || 0);
+        qCorrect += Number(st.correct || 0);
+      });
+      const acc = qTotal > 0 ? Math.round((qCorrect / qTotal) * 100) : 0;
+      document.getElementById('kpi-accuracy').textContent = `${acc}%`;
+      document.getElementById('kpi-questions-count').textContent = `${qTotal} feitas`;
+
+      const taf = calcTafScore();
+      document.getElementById('kpi-taf-score').textContent = `${taf.total} pts`;
+      const tafStatusEl = document.getElementById('kpi-taf-status');
+      tafStatusEl.textContent = taf.apto ? 'APTO' : 'INAPTO';
+      tafStatusEl.className = `text-xs font-semibold ${taf.apto ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    function renderSchedule() {
+      document.querySelectorAll('.week-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', Number(btn.dataset.week) === state.activeWeek ? 'true' : 'false');
+      });
+      const week = SCHEDULE_DATA[state.activeWeek];
+      document.getElementById('week-summary-text').textContent = week.title;
+
+      const doneInWeek = week.days.filter(d => state.completedDays[d.id]).length;
+      document.getElementById('week-progress-badge').textContent = `${doneInWeek}/7 dias concluídos`;
+
+      const container = document.getElementById('schedule-days');
+      container.innerHTML = week.days.map(d => {
+        const checked = !!state.completedDays[d.id];
+        const st = state.dayStats[d.id] || { total: '', correct: '' };
+        return `
+          <div class="bg-white rounded-2xl border ${checked ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-4 shadow-sm transition min-w-0">
+            <div class="flex items-start justify-between gap-3">
+              <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0 min-h-[44px]">
+                <input type="checkbox" data-day-toggle="${d.id}" ${checked ? 'checked' : ''} class="mt-1 w-5 h-5 shrink-0 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${d.day}</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${d.subject}</span>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-900 mt-1 ${checked ? 'line-through text-slate-500' : ''}">${d.topic}</p>
+                  <p class="text-xs text-slate-500 mt-1">${d.split}</p>
+                </div>
+              </label>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-slate-500 font-medium">Questões:</span>
+              <input type="number" inputmode="numeric" min="0" max="200" placeholder="Feitas" value="${escapeHtml(st.total)}" data-stat-day="${d.id}" data-stat-field="total" class="w-24 px-2 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-300 text-slate-800" />
+              <input type="number" inputmode="numeric" min="0" max="200" placeholder="Acertos" value="${escapeHtml(st.correct)}" data-stat-day="${d.id}" data-stat-field="correct" class="w-24 px-2 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-300 text-slate-800" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('week-selector').addEventListener('click', (e) => {
+      const btn = e.target.closest('.week-btn');
+      if (!btn) return;
+      state.activeWeek = Number(btn.dataset.week);
+      saveState();
+      renderSchedule();
+    });
+
+    document.getElementById('schedule-days').addEventListener('change', (e) => {
+      const dayId = e.target.dataset.dayToggle;
+      if (dayId) {
+        state.completedDays[dayId] = e.target.checked;
+        saveState(e.target.checked ? 'Dia concluído!' : 'Marcação removida');
+        renderSchedule();
+        updateKPIs();
+        return;
+      }
+      const statDay = e.target.dataset.statDay;
+      const statField = e.target.dataset.statField;
+      if (statDay && statField) {
+        if (!state.dayStats[statDay]) state.dayStats[statDay] = { total: '', correct: '' };
+        state.dayStats[statDay][statField] = e.target.value;
+        saveState();
+        updateKPIs();
+      }
+    });
+
+    function renderChart() {
+      const ctx = document.getElementById('subjectsChart');
+      if (!ctx) return;
+      if (subjectsChartInstance) subjectsChartInstance.destroy();
+      subjectsChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: SUBJECTS_DATA.map(s => s.name.replace('Direito ', 'Dir. ').replace('Noções de ', '')),
+          datasets: [{
+            label: 'Questões na Prova',
+            data: SUBJECTS_DATA.map(s => s.questions),
+            backgroundColor: SUBJECTS_DATA.map(s =>
+              s.strategy === 'Ataque Máximo' ? '#0f172a' :
+              s.strategy === 'Base + Lei Seca' ? '#334155' :
+              s.strategy === 'Forense & DH' ? '#d97706' : '#94a3b8'
+            ),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, max: 12, ticks: { stepSize: 2 } }, y: { ticks: { font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function renderEdital() {
+      const q = document.getElementById('edital-search').value.trim().toLowerCase();
+      const filter = document.getElementById('edital-filter').value;
+      const container = document.getElementById('edital-list');
+
+      const filtered = SUBJECTS_DATA.filter(s => {
+        if (filter !== 'all' && s.strategy !== filter) return false;
+        if (!q) return true;
+        return s.name.toLowerCase().includes(q) || s.topics.some(t => t.label.toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Nenhum tópico encontrado para o filtro atual.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const doneCount = s.topics.filter(t => state.completedTopics[t.id]).length;
+        const pct = Math.round((doneCount / s.topics.length) * 100);
+        const badgeColor = s.strategy === 'Ataque Máximo' ? 'bg-slate-900 text-white' :
+                           s.strategy === 'Base + Lei Seca' ? 'bg-indigo-50 text-indigo-700' :
+                           s.strategy === 'Forense & DH' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="text-base font-bold text-slate-900">${s.name}</h3>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeColor}">${s.strategy}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-500">${s.questions} questões • ${doneCount}/${s.topics.length} (${pct}%)</div>
+            </div>
+            <div class="mt-3 space-y-1">
+              ${s.topics.map(t => {
+                const isDone = !!state.completedTopics[t.id];
+                return `
+                  <label class="flex items-center gap-3 p-2 min-h-[44px] rounded-xl hover:bg-slate-50 cursor-pointer">
+                    <input type="checkbox" data-topic-toggle="${t.id}" ${isDone ? 'checked' : ''} class="w-5 h-5 shrink-0 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    <span class="text-sm min-w-0 ${isDone ? 'line-through text-slate-400' : 'text-slate-700'}">${t.label}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('edital-search').addEventListener('input', renderEdital);
+    document.getElementById('edital-filter').addEventListener('change', renderEdital);
+    document.getElementById('edital-list').addEventListener('change', (e) => {
+      const id = e.target.dataset.topicToggle;
+      if (!id) return;
+      state.completedTopics[id] = e.target.checked;
+      saveState();
+      renderEdital();
+      updateKPIs();
+    });
+
+    function syncTafInputs() {
+      const t = TAF_TABLES[state.taf.sex] || TAF_TABLES.M;
+      document.querySelectorAll('.sex-btn').forEach(btn => {
+        const active = btn.dataset.sex === state.taf.sex;
+        btn.className = `sex-btn px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-sm font-semibold transition ${active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`;
+      });
+      document.getElementById('taf-flexao').value = state.taf.flexao;
+      document.getElementById('taf-corrida50').value = state.taf.corrida50;
+      document.getElementById('taf-impulsao').value = state.taf.impulsao;
+      document.getElementById('taf-cooper').value = state.taf.cooper;
+
+      document.getElementById('taf-flexao-min').textContent = t.mins.flexao;
+      document.getElementById('taf-corrida50-min').textContent = t.mins.corrida50;
+      document.getElementById('taf-impulsao-min').textContent = t.mins.impulsao;
+      document.getElementById('taf-cooper-min').textContent = t.mins.cooper;
+      renderTafResult();
+    }
+
+    function renderTafResult() {
+      const res = calcTafScore();
+      document.getElementById('taf-flexao-val').textContent = `${state.taf.flexao} repetições`;
+      document.getElementById('taf-corrida50-val').textContent = `${Number(state.taf.corrida50).toFixed(1)} s`;
+      document.getElementById('taf-impulsao-val').textContent = `${Number(state.taf.impulsao).toFixed(2)} m`;
+      document.getElementById('taf-cooper-val').textContent = `${state.taf.cooper} m`;
+
+      const setBadge = (id, pts) => {
+        const el = document.getElementById(id);
+        el.textContent = `${pts} pts`;
+        el.className = `shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg ${pts >= 2 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
+      };
+      setBadge('taf-flexao-pts', res.pFlex);
+      setBadge('taf-corrida50-pts', res.p50);
+      setBadge('taf-impulsao-pts', res.pImp);
+      setBadge('taf-cooper-pts', res.pCoop);
+
+      const box = document.getElementById('taf-result-box');
+      const head = document.getElementById('taf-result-headline');
+      const det = document.getElementById('taf-result-detail');
+
+      if (res.apto) {
+        box.className = 'mt-6 p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50 border-emerald-200';
+        head.className = 'text-xl font-extrabold text-emerald-800';
+        head.textContent = `APTO — ${res.total} pontos`;
+        det.textContent = 'Você atingiu o mínimo de 2 pontos em cada teste e superou os 60 pontos totais exigidos no edital.';
+      } else {
+        box.className = 'mt-6 p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-rose-50 border-rose-200';
+        head.className = 'text-xl font-extrabold text-rose-800';
+        head.textContent = `INAPTO — ${res.total} pontos`;
+        det.textContent = !res.allMin
+          ? 'Atenção: há pelo menos um teste abaixo da marca mínima de 2 pontos.'
+          : `Faltam ${60 - res.total} pontos para atingir o mínimo de 60 pontos na soma dos 4 testes.`;
+      }
+      updateKPIs();
+    }
+
+    document.querySelectorAll('.sex-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.taf.sex = btn.dataset.sex;
+        saveState();
+        syncTafInputs();
+      });
+    });
+
+    ['flexao', 'corrida50', 'impulsao', 'cooper'].forEach(field => {
+      document.getElementById(`taf-${field}`).addEventListener('input', (e) => {
+        state.taf[field] = Number(e.target.value);
+        saveState();
+        renderTafResult();
+      });
+    });
+
+    function renderErrors() {
+      const filterEl = document.getElementById('error-filter');
+      const currentFilter = filterEl.value || 'all';
+      const subjectsInErrors = [...new Set(state.errors.map(er => er.subject))];
+      filterEl.innerHTML = '<option value="all">Todas as disciplinas</option>' +
+        subjectsInErrors.map(s => `<option value="${escapeHtml(s)}" ${s === currentFilter ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+
+      const list = state.errors.filter(er => currentFilter === 'all' || er.subject === currentFilter);
+      document.getElementById('error-count').textContent = state.errors.length;
+
+      const container = document.getElementById('error-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Nenhum erro registrado ainda. Use o formulário acima após suas baterias de questões.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(er => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start justify-between gap-3 shadow-sm">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${escapeHtml(er.subject)}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(er.date)}</span>
+            </div>
+            <p class="text-sm text-slate-800 mt-1.5 break-words">${escapeHtml(er.note)}</p>
+          </div>
+          <button type="button" data-delete-error="${escapeHtml(er.id)}" class="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-slate-400 hover:text-rose-600 transition" aria-label="Remover anotação">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    document.getElementById('error-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const subject = document.getElementById('error-subject').value;
+      const noteInput = document.getElementById('error-note');
+      const note = noteInput.value.trim();
+      if (!note) return;
+      state.errors.unshift({
+        id: String(Date.now()),
+        subject,
+        note,
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      noteInput.value = '';
+      saveState('Erro registrado no caderno!');
+      renderErrors();
+    });
+
+    document.getElementById('error-filter').addEventListener('change', renderErrors);
+    document.getElementById('error-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-delete-error]');
+      if (!btn) return;
+      const id = btn.dataset.deleteError;
+      state.errors = state.errors.filter(er => er.id !== id);
+      saveState('Anotação removida');
+      renderErrors();
+    });
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active && btn.scrollIntoView) btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      });
+      ['cronograma', 'edital', 'taf', 'erros'].forEach(id => {
+        document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== tabName);
+      });
+      if (tabName === 'edital') renderChart();
+      saveState();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pcmg-2027-progresso.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exportado!');
+    });
+
+    document.getElementById('input-import').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+          state = normalizeState(parsed);
+          saveState('Progresso importado!');
+          initApp();
+        } catch (err) {
+          showToast('Arquivo JSON inválido');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    const resetModal = document.getElementById('reset-modal');
+    function closeResetModal() {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    }
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('reset-cancel').addEventListener('click', closeResetModal);
+    resetModal.addEventListener('click', (e) => { if (e.target === resetModal) closeResetModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeResetModal(); });
+    document.getElementById('reset-confirm').addEventListener('click', () => {
+      state = defaultState();
+      saveState('Progresso zerado');
+      closeResetModal();
+      initApp();
+    });
+
+    function initApp() {
+      renderSchedule();
+      renderEdital();
+      syncTafInputs();
+      renderErrors();
+      updateKPIs();
+      updateTimerUI();
+      switchTab(state.activeTab || 'cronograma');
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

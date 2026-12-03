@@ -1,0 +1,54 @@
+# Regras do Projeto — Painel de Estudos PCMG 2027
+
+## 1. Regras de UI e Técnicas
+
+- **Arquivo único e autocontido:** `index.html` na raiz (HTML + CSS + JS inline). Sem build.
+- **Dependências via CDN (versões exatas):**
+  - Tailwind CSS 3.4.17 — `https://cdn.tailwindcss.com/3.4.17`
+  - Chart.js 4.4.1 — `https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js`
+  - Lucide 0.460.0 — `https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js`
+  - Fonte Inter (Google Fonts, pesos 400–800)
+- **Paleta:** slate (base) + amber (destaque), visual inspirado em polícia.
+- **Mobile-first:**
+  - `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
+  - `overflow-x-hidden` no `body`, grids fluidos.
+  - Alvos de toque com `min-h-[44px]` em botões, abas e inputs no mobile.
+  - Abas roláveis horizontalmente em telas `< 640px`.
+  - Gráfico em contêiner `h-72` com `maintainAspectRatio: false`.
+  - Modal e toast se ajustam a telas pequenas.
+- **Sem `alert()`, `confirm()` ou `prompt()`:** usar modais e toasts na própria página.
+- **`localStorage`** sempre dentro de `try/catch` (chave `pcmg_2027_study_state_v1`).
+- **Delegação de eventos** nas listas dinâmicas (dias, tópicos, erros).
+- **Segurança:** texto digitado pelo usuário é escapado antes de ir ao DOM. Nenhum segredo, token ou credencial no código.
+
+## 2. Funcionalidades e Regras de Negócio
+
+### Contexto e Perfil
+- Concurso PCMG 2027, **Investigador de Polícia I**, com **2.403 vagas previstas**.
+- Meta de **1h/dia** na regra **40/20** (40 min de teoria/lei seca + 20 min de questões).
+- Perfil: graduado em Sistemas de Informação, então Informática e RLM ficam em manutenção e o foco vai para Direito, Português, Lei Orgânica e matérias forenses.
+
+### KPIs
+- Dias concluídos (0/28).
+- Progresso do edital verticalizado (tópicos concluídos).
+- Percentual de acerto em questões (acertos ÷ feitas).
+- Status do TAF ao vivo (APTO/INAPTO e pontos).
+
+### Cronograma (Metas 1–4)
+- Ciclo de 28 dias (segunda a domingo), em 4 semanas.
+- Timer 40/20 com presets de 40, 20, 30 e 60 minutos, e beep via Web Audio ao terminar.
+- Contadores de questões feitas e acertos por dia.
+
+### Edital Verticalizado
+- 12 disciplinas, 70 questões, mínimo de 35 pontos (base: Edital 04/2024, FGV).
+- Tags de estratégia: *Ataque Máximo*, *Base + Lei Seca*, *Forense & DH*, *Manutenção (SI)*.
+- Busca por texto, filtro por estratégia e gráfico de barras (Chart.js).
+
+### Simulador TAF (Anexo III)
+- Alternância Masculino/Feminino.
+- Tabelas de pontuação exatas para Flexão 60s, Corrida 50m, Impulsão Horizontal e Cooper 12 min.
+- **APTO** exige no mínimo **2 pontos em cada teste** e **60 pontos no total** (máximo 100).
+
+### Caderno de Erros e Backup
+- Adicionar, filtrar por disciplina e excluir anotações.
+- Exportar e importar JSON (com validação) e zerar dados com modal de confirmação.
