@@ -18,10 +18,11 @@
   - Alvos de toque com `min-h-[44px]` em botões, abas, checkboxes e inputs no mobile; `<input>` e `<select>` usam `text-base sm:text-sm` para evitar zoom automático no iOS/Android.
   - Abas roláveis horizontalmente com `.no-scrollbar` e rótulos curtos em `< 640px`.
   - Gráfico em contêiner `h-72` com `maintainAspectRatio: false`.
-  - Modais (`#settings-modal`, `#study-modal`, `#reset-modal`) limitados a `max-h-[92vh]` com cabeçalho fixo e rolagem interna suave.
+  - Modais (`#settings-modal`, `#study-modal`, `#retake-modal`, `#reset-modal`) limitados a `max-h-[92vh]` com cabeçalho fixo e rolagem interna suave.
 - **Sem `alert()`, `confirm()` ou `prompt()`:** usar modais e toasts na própria página.
 - **`localStorage`** sempre dentro de `try/catch` (estado em `pcmg_2027_study_state_v1` e logs de diagnóstico em `pcmg_2027_diagnostic_logs_v1`).
-- **Arquitetura de Cabeçalho, Navegação e Modal de Configurações:** O `<nav>` fica restrito aos 4 módulos centrais de estudo (`Cronograma`, `Edital`, `TAF`, `Erros`). O `<header>` exibe identidade, badge de versão, faixa de KPIs e um botão compacto de engrenagem (`#btn-open-settings`) no canto superior direito com indicador visual de sincronização. Todos os controles de conta, sincronização nuvem, backup/importação JSON, zerar dados e logs de diagnóstico residem dentro de `#settings-modal`.
+- **Arquitetura de Cabeçalho, Navegação e Modal de Configurações:** O `<nav>` fica restrito aos módulos centrais de estudo (`Cronograma`, `Edital`, `TAF`, `Erros`, `Treino FGV`). O `<header>` exibe identidade, badge de versão, faixa de KPIs e um botão compacto de engrenagem (`#btn-open-settings`) no canto superior direito com indicador visual de sincronização. Todos os controles de conta, sincronização nuvem, backup/importação JSON, zerar dados e logs de diagnóstico residem dentro de `#settings-modal`.
+- **Arquitetura de Banco de Questões e Caderno de Erros:** Todas as questões práticas (diárias em `#study-modal`, treino aleatório oficial em `#panel-treino` e revisões em `#retake-modal`) devem exibir, após a confirmação da resposta, a análise detalhada de todas as 5 alternativas (`A`–`E`) e persistir o progresso (`fgvHistory`, `dayStats`, `errors` com `masteryCount`) via `saveState()` + sincronização debounced (800ms) no Supabase (`public.pcmg_study_progress`).
 - **Observabilidade (Logs de Diagnóstico):** Todo erro de Supabase, autenticação, armazenamento ou execução (`window.onerror` / `window.onunhandledrejection`) deve ser registrado via `logEvent(level, source, message, details)` com códigos, detalhes e hints estruturados, persistindo os últimos 100 eventos localmente (fora do `state_json` sincronizado) e mantendo-os inspecionáveis e copiáveis em `#settings-modal`.
 - **Delegação de eventos** nas listas dinâmicas (dias, tópicos, erros).
 - **Segurança:** texto digitado pelo usuário é escapado antes de ir ao DOM. Nenhum segredo, token ou credencial no código.
@@ -38,6 +39,7 @@
 
 ## Changelog
 
+- **v1.6.0** — Incorporadas todas as 70 questões oficiais da prova anterior da PCMG (FGV — Edital 04/2024, Tipo 1 + gabarito definitivo, incluindo Q59 anulada) com explicações detalhadas alternativa por alternativa (`A`–`E`), mapeamento das questões oficiais aos dias do cronograma (`#study-modal`), nova aba **Treino FGV** (sessões aleatórias com filtro de não feitas, cronômetro de ritmo `03:25`, projetor de nota de corte 70 pts + desempate e Raio-X de fraquezas `< 60%`) e **Caderno de Erros** evoluído com repetição espaçada (`Revisar Hoje`), refazer interativo (`#retake-modal`) e domínio em 2 etapas (`0/2` → `1/2` → `2/2 Dominada`).
 - **v1.5.0** — Otimização mobile-first completa (`text-base` em inputs no mobile, alvos `min-h-[44px]`, barra de abas `.no-scrollbar` com rótulos compactos, sliders TAF ergonômicos), conversão de **Configurações** de aba para modal (`#settings-modal`) acionado por botão de engrenagem no topo direito do cabeçalho com indicador de sync, e inclusão de conteúdo de estudo, fontes oficiais (no Cronograma e no Edital) e treinador interativo de questões FGV (`#study-modal`) com contagem automática e envio em 1 clique ao Caderno de Erros.
 - **v1.4.0** — Correção da sincronização no Supabase (`public.pcmg_study_progress`, `state_json`, `onConflict: 'user_id'`, debounce 800ms), limpeza do cabeçalho com criação da aba **Configurações** (`#panel-configuracoes`) e sistema de Logs de Diagnóstico persistidos (`pcmg_2027_diagnostic_logs_v1`).
 - **v1.3.0** — Tela de acesso exclusiva em tela cheia, título neutro antes do login, remoção do botão offline e do vazamento de conteúdo ao fundo.
@@ -48,7 +50,9 @@
 ## Fluxo de Entrega e Notificação Obrigatória
 
 - Ao final de cada tarefa: `git commit`, `git push` na `main` e deploy (o push dispara o workflow `deploy.yml`).
-- **Notificação obrigatória via Telegram ao concluir cada tarefa/prompt:** enviar mensagem para o chat `1035334865` usando `curl.exe -4 -s -G` com parâmetros URL-encoded (`--data-urlencode "chat_id=1035334865"` e `--data-urlencode "text=..."`), lendo o token do bot **exclusivamente** de variável de ambiente local (NUNCA hardcoded em `regras.md`, `index.html` ou commits), contendo um resumo breve em `pt-BR` das alterações realizadas (incluindo a nova `APP_VERSION`).
+- **Notificação obrigatória via Telegram ao concluir cada tarefa/prompt:** executar em PowerShell:
+  `curl.exe -4 -s -G "https://api.telegram.org/bot$env:TELEGRAM_BOT_TOKEN/sendMessage" --data-urlencode "chat_id=1035334865" --data-urlencode "text=..."`
+  lendo `$env:TELEGRAM_BOT_TOKEN` exclusivamente da variável de ambiente local (NUNCA hardcodear o token em nenhum arquivo ou commit) e contendo um resumo breve em `pt-BR` das alterações realizadas (incluindo o `APP_VERSION` atualizado).
 
 ## 2. Funcionalidades e Regras de Negócio
 
