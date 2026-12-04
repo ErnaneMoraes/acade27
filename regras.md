@@ -15,14 +15,14 @@
 - **Mobile-first:**
   - `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
   - `overflow-x-hidden` no `body`, grids fluidos.
-  - Alvos de toque com `min-h-[44px]` em botões, abas e inputs no mobile.
-  - Abas roláveis horizontalmente em telas `< 640px`.
+  - Alvos de toque com `min-h-[44px]` em botões, abas, checkboxes e inputs no mobile; `<input>` e `<select>` usam `text-base sm:text-sm` para evitar zoom automático no iOS/Android.
+  - Abas roláveis horizontalmente com `.no-scrollbar` e rótulos curtos em `< 640px`.
   - Gráfico em contêiner `h-72` com `maintainAspectRatio: false`.
-  - Modal e toast se ajustam a telas pequenas.
+  - Modais (`#settings-modal`, `#study-modal`, `#reset-modal`) limitados a `max-h-[92vh]` com cabeçalho fixo e rolagem interna suave.
 - **Sem `alert()`, `confirm()` ou `prompt()`:** usar modais e toasts na própria página.
 - **`localStorage`** sempre dentro de `try/catch` (estado em `pcmg_2027_study_state_v1` e logs de diagnóstico em `pcmg_2027_diagnostic_logs_v1`).
-- **Arquitetura de Cabeçalho e Configurações:** O `<header>` fica dedicado exclusivamente à identidade do painel, badge de versão e faixa de KPIs. Todos os controles de conta, status/forçar sincronização, backup/importação JSON, zerar dados e logs de diagnóstico residem na aba **Configurações** (`#panel-configuracoes`).
-- **Observabilidade (Logs de Diagnóstico):** Todo erro de Supabase, autenticação, armazenamento ou execução (`window.onerror` / `window.onunhandledrejection`) deve ser registrado via `logEvent(level, source, message, details)` com códigos, detalhes e hints estruturados, persistindo os últimos 100 eventos localmente (fora do `state_json` sincronizado) e mantendo-os inspecionáveis e copiáveis em **Configurações**.
+- **Arquitetura de Cabeçalho, Navegação e Modal de Configurações:** O `<nav>` fica restrito aos 4 módulos centrais de estudo (`Cronograma`, `Edital`, `TAF`, `Erros`). O `<header>` exibe identidade, badge de versão, faixa de KPIs e um botão compacto de engrenagem (`#btn-open-settings`) no canto superior direito com indicador visual de sincronização. Todos os controles de conta, sincronização nuvem, backup/importação JSON, zerar dados e logs de diagnóstico residem dentro de `#settings-modal`.
+- **Observabilidade (Logs de Diagnóstico):** Todo erro de Supabase, autenticação, armazenamento ou execução (`window.onerror` / `window.onunhandledrejection`) deve ser registrado via `logEvent(level, source, message, details)` com códigos, detalhes e hints estruturados, persistindo os últimos 100 eventos localmente (fora do `state_json` sincronizado) e mantendo-os inspecionáveis e copiáveis em `#settings-modal`.
 - **Delegação de eventos** nas listas dinâmicas (dias, tópicos, erros).
 - **Segurança:** texto digitado pelo usuário é escapado antes de ir ao DOM. Nenhum segredo, token ou credencial no código.
 
@@ -38,15 +38,17 @@
 
 ## Changelog
 
+- **v1.5.0** — Otimização mobile-first completa (`text-base` em inputs no mobile, alvos `min-h-[44px]`, barra de abas `.no-scrollbar` com rótulos compactos, sliders TAF ergonômicos), conversão de **Configurações** de aba para modal (`#settings-modal`) acionado por botão de engrenagem no topo direito do cabeçalho com indicador de sync, e inclusão de conteúdo de estudo, fontes oficiais (no Cronograma e no Edital) e treinador interativo de questões FGV (`#study-modal`) com contagem automática e envio em 1 clique ao Caderno de Erros.
 - **v1.4.0** — Correção da sincronização no Supabase (`public.pcmg_study_progress`, `state_json`, `onConflict: 'user_id'`, debounce 800ms), limpeza do cabeçalho com criação da aba **Configurações** (`#panel-configuracoes`) e sistema de Logs de Diagnóstico persistidos (`pcmg_2027_diagnostic_logs_v1`).
 - **v1.3.0** — Tela de acesso exclusiva em tela cheia, título neutro antes do login, remoção do botão offline e do vazamento de conteúdo ao fundo.
 - **v1.2.1** — Modal de login abre ao carregar.
 - **v1.2.0** — Login e sincronização com Supabase.
 - **v1.1.0** — Versão visível na página e carregamento seguro do `config.js`.
 
-## Fluxo de Entrega
+## Fluxo de Entrega e Notificação Obrigatória
 
 - Ao final de cada tarefa: `git commit`, `git push` na `main` e deploy (o push dispara o workflow `deploy.yml`).
+- **Notificação obrigatória via Telegram ao concluir cada tarefa/prompt:** enviar mensagem para o chat `1035334865` usando `curl.exe -4 -s -G` com parâmetros URL-encoded (`--data-urlencode "chat_id=1035334865"` e `--data-urlencode "text=..."`), lendo o token do bot **exclusivamente** de variável de ambiente local (NUNCA hardcoded em `regras.md`, `index.html` ou commits), contendo um resumo breve em `pt-BR` das alterações realizadas (incluindo a nova `APP_VERSION`).
 
 ## 2. Funcionalidades e Regras de Negócio
 

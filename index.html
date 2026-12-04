@@ -26,8 +26,44 @@
       border-color: #1e293b;
     }
     /* Abas roláveis horizontalmente em telas estreitas, sem barra visível */
-    .tabs-scroll { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .no-scrollbar, .tabs-scroll { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .no-scrollbar::-webkit-scrollbar, .tabs-scroll::-webkit-scrollbar { display: none; }
+    /* Sliders TAF mais espessos e ergonômicos no toque */
+    input[type="range"].taf-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].taf-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"].taf-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #f59e0b;
+      margin-top: -8px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+    }
+    input[type="range"].taf-slider::-moz-range-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"].taf-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 overflow-x-hidden">
@@ -47,8 +83,8 @@
           <h1 class="text-xl font-bold text-white">Acesso Restrito</h1>
         </div>
         <div class="space-y-3">
-          <input id="auth-email" type="email" autocomplete="email" placeholder="E-mail" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
-          <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Senha" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <input id="auth-email" type="email" autocomplete="email" placeholder="E-mail" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Senha" required class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-800 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
         </div>
         <p id="auth-msg" class="text-sm hidden" role="alert"></p>
         <div class="flex flex-col gap-2">
@@ -56,7 +92,7 @@
           <button id="auth-signup" type="button" class="px-4 py-2 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-sm font-semibold text-slate-200 border border-slate-700 transition">Criar Conta</button>
         </div>
       </form>
-      <p id="auth-version" class="mt-4 text-center text-[11px] text-slate-600">v1.4.0</p>
+      <p id="auth-version" class="mt-4 text-center text-[11px] text-slate-600">v1.5.0</p>
     </div>
   </section>
 
@@ -71,45 +107,52 @@
 
   <!-- Header -->
   <header class="bg-slate-900 text-white border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between gap-4">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-5 flex items-center justify-between gap-2.5 sm:gap-4">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-400/30">
           <i data-lucide="shield-check" class="w-5 h-5"></i>
         </span>
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight">PCMG 2027 • Investigador de Polícia I <span id="header-version" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">v1.4.0</span></h1>
-          <p class="text-xs sm:text-sm text-slate-300">2.403 vagas previstas • Meta: 1h/dia (40/20) • Perfil: Sistemas de Informação</p>
+          <h1 class="text-base sm:text-xl font-bold tracking-tight leading-snug">PCMG 2027 • Investigador <span class="hidden sm:inline">de Polícia I</span> <span id="header-version" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">v1.5.0</span></h1>
+          <p class="text-[11px] sm:text-sm text-slate-300 truncate sm:whitespace-normal">2.403 vagas • 1h/dia (40/20) • Perfil SI</p>
         </div>
       </div>
+      <button id="btn-open-settings" type="button" aria-label="Abrir Configurações" class="shrink-0 inline-flex items-center justify-center gap-2 px-3 py-2 min-h-[44px] min-w-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+        <span class="relative inline-flex items-center justify-center">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span id="header-sync-dot" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-slate-800" title="Aguardando sincronização"></span>
+        </span>
+        <span class="hidden sm:inline">Configurações</span>
+      </button>
     </div>
 
     <!-- KPI Strip -->
-    <div class="max-w-6xl mx-auto px-4 pb-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400 font-medium">Dias Concluídos (Metas 1–4)</div>
-        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span id="kpi-days" class="text-2xl font-bold text-white">0/28</span>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 pb-4 sm:pb-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 sm:p-3.5 min-w-0">
+        <div class="text-[11px] sm:text-xs text-slate-400 font-medium leading-tight">Dias Concluídos (1–4)</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+          <span id="kpi-days" class="text-xl sm:text-2xl font-bold text-white">0/28</span>
           <span id="kpi-days-pct" class="text-xs font-semibold text-emerald-400">0%</span>
         </div>
       </div>
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400 font-medium">Edital Verticalizado</div>
-        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span id="kpi-topics" class="text-2xl font-bold text-white">0/36</span>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 sm:p-3.5 min-w-0">
+        <div class="text-[11px] sm:text-xs text-slate-400 font-medium leading-tight">Edital Verticalizado</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+          <span id="kpi-topics" class="text-xl sm:text-2xl font-bold text-white">0/36</span>
           <span id="kpi-topics-pct" class="text-xs font-semibold text-amber-400">0%</span>
         </div>
       </div>
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400 font-medium">Desempenho em Questões</div>
-        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span id="kpi-accuracy" class="text-2xl font-bold text-white">0%</span>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 sm:p-3.5 min-w-0">
+        <div class="text-[11px] sm:text-xs text-slate-400 font-medium leading-tight">Questões</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+          <span id="kpi-accuracy" class="text-xl sm:text-2xl font-bold text-white">0%</span>
           <span id="kpi-questions-count" class="text-xs text-slate-400">0 feitas</span>
         </div>
       </div>
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400 font-medium">Simulador TAF (Anexo III)</div>
-        <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span id="kpi-taf-score" class="text-2xl font-bold text-white">0 pts</span>
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 sm:p-3.5 min-w-0">
+        <div class="text-[11px] sm:text-xs text-slate-400 font-medium leading-tight">Simulador TAF</div>
+        <div class="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+          <span id="kpi-taf-score" class="text-xl sm:text-2xl font-bold text-white">0 pts</span>
           <span id="kpi-taf-status" class="text-xs font-semibold text-rose-400">INAPTO</span>
         </div>
       </div>
@@ -118,21 +161,26 @@
 
   <!-- Navigation Tabs -->
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="tabs-scroll max-w-6xl mx-auto px-4 py-2.5 flex flex-nowrap overflow-x-auto gap-2" role="tablist" aria-label="Seções do painel">
-      <button type="button" role="tab" aria-selected="true" data-tab="cronograma" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-        <i data-lucide="calendar-days" class="w-4 h-4"></i> Cronograma (Metas 1–4)
+    <div class="no-scrollbar max-w-6xl mx-auto px-3 sm:px-4 py-2 flex flex-nowrap overflow-x-auto gap-1.5 sm:gap-2" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" aria-selected="true" data-tab="cronograma" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span class="sm:hidden">Cronograma</span>
+        <span class="hidden sm:inline">Cronograma (Metas 1–4)</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="edital" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-        <i data-lucide="list-checks" class="w-4 h-4"></i> Edital Verticalizado
+      <button type="button" role="tab" aria-selected="false" data-tab="edital" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="list-checks" class="w-4 h-4"></i>
+        <span class="sm:hidden">Edital</span>
+        <span class="hidden sm:inline">Edital Verticalizado</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="taf" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-        <i data-lucide="activity" class="w-4 h-4"></i> Simulador TAF
+      <button type="button" role="tab" aria-selected="false" data-tab="taf" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="activity" class="w-4 h-4"></i>
+        <span class="sm:hidden">TAF</span>
+        <span class="hidden sm:inline">Simulador TAF</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="erros" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-        <i data-lucide="book-open-check" class="w-4 h-4"></i> Caderno de Erros
-      </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="configuracoes" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-        <i data-lucide="settings" class="w-4 h-4"></i> Configurações
+      <button type="button" role="tab" aria-selected="false" data-tab="erros" class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="book-open-check" class="w-4 h-4"></i>
+        <span class="sm:hidden">Erros</span>
+        <span class="hidden sm:inline">Caderno de Erros</span>
       </button>
     </div>
   </nav>
@@ -206,8 +254,8 @@
             <h2 class="text-base font-bold text-slate-900">Filtrar Disciplinas e Tópicos</h2>
             <p class="text-sm text-slate-600 mt-1">Marque os tópicos conforme concluir a teoria e a primeira bateria de questões.</p>
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="edital-search" type="text" placeholder="Buscar tópico (ex: Inquérito, TCP/IP, Dolo)..." class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-              <select id="edital-filter" class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <input id="edital-search" type="text" placeholder="Buscar tópico (ex: Inquérito, TCP/IP, Dolo)..." class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              <select id="edital-filter" class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
                 <option value="all">Todas as estratégias (12 disciplinas)</option>
                 <option value="Ataque Máximo">Ataque Máximo (Português & Lei Orgânica)</option>
                 <option value="Base + Lei Seca">Base + Lei Seca (Direitos)</option>
@@ -256,7 +304,7 @@
               <label for="taf-flexao" class="text-sm font-bold text-slate-800">1. Flexão de Braço (60 seg)</label>
               <span id="taf-flexao-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
             </div>
-            <input id="taf-flexao" type="range" min="0" max="32" step="1" value="18" class="w-full min-h-[44px] accent-slate-900" />
+            <input id="taf-flexao" type="range" min="0" max="32" step="1" value="18" class="taf-slider w-full min-h-[44px]" />
             <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
               <span>Marca: <strong id="taf-flexao-val" class="text-slate-900">18 repetições</strong></span>
               <span id="taf-flexao-min">Mínimo: 16 rep. (2 pts)</span>
@@ -268,7 +316,7 @@
               <label for="taf-corrida50" class="text-sm font-bold text-slate-800">2. Corrida 50 metros rasos</label>
               <span id="taf-corrida50-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
             </div>
-            <input id="taf-corrida50" type="range" min="7.5" max="12.5" step="0.1" value="9.0" class="w-full min-h-[44px] accent-slate-900" />
+            <input id="taf-corrida50" type="range" min="7.5" max="12.5" step="0.1" value="9.0" class="taf-slider w-full min-h-[44px]" />
             <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
               <span>Marca: <strong id="taf-corrida50-val" class="text-slate-900">9.0 s</strong></span>
               <span id="taf-corrida50-min">Máximo: 10.3s (2 pts)</span>
@@ -280,7 +328,7 @@
               <label for="taf-impulsao" class="text-sm font-bold text-slate-800">3. Impulsão Horizontal</label>
               <span id="taf-impulsao-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
             </div>
-            <input id="taf-impulsao" type="range" min="1.10" max="2.50" step="0.01" value="1.95" class="w-full min-h-[44px] accent-slate-900" />
+            <input id="taf-impulsao" type="range" min="1.10" max="2.50" step="0.01" value="1.95" class="taf-slider w-full min-h-[44px]" />
             <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
               <span>Marca: <strong id="taf-impulsao-val" class="text-slate-900">1.95 m</strong></span>
               <span id="taf-impulsao-min">Mínimo: 1.65m (2 pts)</span>
@@ -292,7 +340,7 @@
               <label for="taf-cooper" class="text-sm font-bold text-slate-800">4. Teste de Cooper (12 min)</label>
               <span id="taf-cooper-pts" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">0 pts</span>
             </div>
-            <input id="taf-cooper" type="range" min="1100" max="2800" step="10" value="2150" class="w-full min-h-[44px] accent-slate-900" />
+            <input id="taf-cooper" type="range" min="1100" max="2800" step="10" value="2150" class="taf-slider w-full min-h-[44px]" />
             <div class="flex flex-wrap justify-between gap-x-2 text-xs text-slate-500">
               <span>Marca: <strong id="taf-cooper-val" class="text-slate-900">2150 m</strong></span>
               <span id="taf-cooper-min">Mínimo: 1401m (2 pts)</span>
@@ -320,7 +368,7 @@
         <h2 class="text-lg font-bold text-slate-900">Caderno de Erros e Pegadinhas da Banca</h2>
         <p class="text-sm text-slate-600 mt-1">Anote o motivo dos erros nas baterias de questões para revisar todo domingo (30 min).</p>
         <form id="error-form" class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-          <select id="error-subject" class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900" required>
+          <select id="error-subject" class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900" required>
             <option value="Língua Portuguesa">Língua Portuguesa</option>
             <option value="Lei Orgânica PCMG">Lei Orgânica PCMG</option>
             <option value="Direito Penal">Direito Penal</option>
@@ -334,7 +382,7 @@
             <option value="Informática Básica">Informática Básica</option>
             <option value="RLM">RLM</option>
           </select>
-          <input id="error-note" type="text" placeholder="Ex: Diferença entre desistência voluntária e arrependimento eficaz (Art. 15 CP)" class="md:col-span-2 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" required />
+          <input id="error-note" type="text" placeholder="Ex: Diferença entre desistência voluntária e arrependimento eficaz (Art. 15 CP)" class="md:col-span-2 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" required />
           <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
             <i data-lucide="plus" class="w-4 h-4"></i> Registrar Erro
           </button>
@@ -343,23 +391,42 @@
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h3 class="text-sm font-bold text-slate-700">Anotações Salvas (<span id="error-count">0</span>)</h3>
-        <select id="error-filter" class="px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 text-xs bg-white max-w-full">
+        <select id="error-filter" class="px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 text-base sm:text-xs bg-white max-w-full">
           <option value="all">Todas as disciplinas</option>
         </select>
       </div>
       <div id="error-list" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 5: CONFIGURAÇÕES -->
-    <section id="panel-configuracoes" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>PCMG 2027 • Painel de Estudos</span>
+      <span><span id="app-version" class="font-semibold text-amber-700">v1.5.0</span> • Atualizado em <span id="app-updated">03/12/2026</span></span>
+    </div>
+  </footer>
+
+  <!-- Modal de Configurações -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="bg-slate-50 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="settings" class="w-5 h-5 text-slate-700 shrink-0"></i>
+          <h3 id="settings-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Configurações</h3>
+        </div>
+        <button id="settings-close" type="button" aria-label="Fechar Configurações" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="overflow-y-auto p-4 sm:p-6 space-y-5">
         <!-- Card 1: Conta & Sincronização Nuvem -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
                 <i data-lucide="cloud" class="w-4 h-4 text-amber-600"></i> Conta &amp; Sincronização Nuvem
-              </h2>
+              </h4>
               <span id="cfg-sync-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Aguardando</span>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1.5 text-sm">
@@ -384,12 +451,12 @@
         </div>
 
         <!-- Card 2: Backup & Manutenção de Dados -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
           <div class="space-y-1.5">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="database" class="w-4 h-4 text-slate-700"></i> Backup &amp; Manutenção de Dados
-            </h2>
-            <p class="text-sm text-slate-600">Exporte uma cópia local em JSON, restaure um backup anterior ou zere todo o progresso salvo.</p>
+            </h4>
+            <p class="text-xs sm:text-sm text-slate-600">Exporte uma cópia local em JSON, restaure um backup anterior ou zere todo o progresso salvo.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-export" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 border border-slate-200 transition">
@@ -404,44 +471,55 @@
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- Card 3: Logs de Diagnóstico -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="terminal" class="w-4 h-4 text-slate-700"></i> Logs de Diagnóstico (Observabilidade)
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Últimos 100 eventos de autenticação, sincronização, armazenamento e sistema salvos localmente.</p>
+        <!-- Card 3: Logs de Diagnóstico -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div>
+              <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="terminal" class="w-4 h-4 text-slate-700"></i> Logs de Diagnóstico
+              </h4>
+              <p class="text-xs text-slate-500 mt-0.5">Últimos 100 eventos de autenticação, sincronização, armazenamento e sistema.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="log-filter" aria-label="Filtrar nível de log" class="px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl border border-slate-300 text-base sm:text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="all">Todos</option>
+                <option value="ERROR">Erros</option>
+                <option value="WARN">Avisos</option>
+                <option value="INFO">Info</option>
+              </select>
+              <button id="btn-copy-logs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Logs
+              </button>
+              <button id="btn-clear-logs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 border border-slate-200 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Limpar Logs
+              </button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="log-filter" aria-label="Filtrar nível de log" class="px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl border border-slate-300 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
-              <option value="all">Todos</option>
-              <option value="ERROR">Erros</option>
-              <option value="WARN">Avisos</option>
-              <option value="INFO">Info</option>
-            </select>
-            <button id="btn-copy-logs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Logs
-            </button>
-            <button id="btn-clear-logs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 border border-slate-200 transition">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Limpar Logs
-            </button>
-          </div>
+          <div id="logs-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
-        <div id="logs-list" class="space-y-2 max-h-[28rem] overflow-y-auto"></div>
       </div>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-slate-200 bg-white">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-      <span>PCMG 2027 • Painel de Estudos</span>
-      <span><span id="app-version" class="font-semibold text-amber-700">v1.4.0</span> • Atualizado em <span id="app-updated">02/12/2026</span></span>
     </div>
-  </footer>
+  </div>
+
+  <!-- Modal de Estudo & Treino de Questões FGV -->
+  <div id="study-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="study-modal-title">
+    <div class="bg-slate-50 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="sticky top-0 z-10 bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="study-modal-day" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300"></span>
+            <span id="study-modal-subject" class="text-xs font-semibold text-slate-300"></span>
+          </div>
+          <h3 id="study-modal-title" class="text-sm sm:text-base font-bold text-white mt-1 leading-snug"></h3>
+        </div>
+        <button id="study-close" type="button" aria-label="Fechar janela de estudo" class="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="study-modal-body" class="overflow-y-auto p-4 sm:p-6 space-y-5"></div>
+    </div>
+  </div>
 
   <!-- Modal de Confirmação para Zerar -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-title">
@@ -457,8 +535,8 @@
   </div><!-- /app-shell -->
 
   <script>
-    const APP_VERSION = 'v1.4.0';
-    const APP_LAST_UPDATED = '02/12/2026';
+    const APP_VERSION = 'v1.5.0';
+    const APP_LAST_UPDATED = '03/12/2026';
 
     const STORAGE_KEY = 'pcmg_2027_study_state_v1';
     const LOGS_STORAGE_KEY = 'pcmg_2027_diagnostic_logs_v1';
@@ -512,8 +590,8 @@
       persistLogs();
       if (lvl === 'ERROR') console.error(`[${entry.source}] ${entry.message}`, serialized || '');
       else if (lvl === 'WARN') console.warn(`[${entry.source}] ${entry.message}`, serialized || '');
-      const cfgPanel = document.getElementById('panel-configuracoes');
-      if (cfgPanel && !cfgPanel.classList.contains('hidden')) renderLogs();
+      const cfgModal = document.getElementById('settings-modal');
+      if (cfgModal && !cfgModal.classList.contains('hidden')) renderLogs();
     }
 
     window.onerror = function (msg, url, line, col, err) {
@@ -583,66 +661,867 @@
       }
     };
 
+    const STUDY_CONTENT = {
+      'm1-seg': {
+        summary: [
+          'Tipos textuais (estruturas): narrativo (sucessão temporal/fatos), descritivo (retrato/características sem progressão temporal), dissertativo-argumentativo (tese + argumentos) e expositivo/injuntivo.',
+          'FGV diferencia tipo textual (5–6 estruturas fixas) de gênero textual (notícia, relatório policial, crônica, ofício).',
+          'Coesão referencial (anáfora retoma termo anterior; catáfora anuncia termo posterior) e coesão sequencial (conectivos: embora/conquanto = concessão; logo/portanto = conclusão; visto que = causa).',
+          'Coerência: unidade de sentido, não contradição e adequação ao contexto — uma frase pode ser gramaticalmente correta e incoerente.'
+        ],
+        sources: [
+          { label: 'Manual de Redação da Presidência (3ª ed.)', url: 'https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica' },
+          { label: 'VOLP — Academia Brasileira de Letras', url: 'https://www.academia.org.br/nossa-lingua/busca-no-vocabulario' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Em um relatório policial, lê-se: "O veículo encontrava-se estacionado na via lateral, com o para-choque dianteiro avariado, farol direito quebrado e pintura arranhada." O trecho exemplifica predominantemente o tipo textual:',
+            options: ['Narrativo, pois relata uma ação policial concluída.', 'Descritivo, pois caracteriza um objeto estático sem progressão temporal.', 'Dissertativo-argumentativo, pois defende a culpa do condutor.', 'Injuntivo, pois instrui o leitor sobre procedimentos periciais.', 'Expositivo-explicativo, pois define conceitos de engenharia automotiva.'],
+            answer: 1,
+            explanation: 'A descrição retrata características físicas de pessoas, lugares ou objetos em um recorte estático, sem encadeamento cronológico de ações.'
+          },
+          {
+            q: '(Estilo FGV) Em "O investigador analisou as imagens das câmeras; estas revelaram a placa do automóvel", o pronome "estas" estabelece mecanismo de coesão:',
+            options: ['Catafórica, pois antecipa "placa do automóvel".', 'Anafórica, pois retoma o termo antecedente mais próximo ("câmeras").', 'Elíptica, pois omite o verbo principal.', 'Sequencial adversativa, pois contrapõe duas ideias.', 'Exofórica, pois remete a elemento externo ao texto.'],
+            answer: 1,
+            explanation: 'Na coesão referencial anafórica, o pronome demonstrativo "estas" retoma o referente mais próximo citado anteriormente.'
+          },
+          {
+            q: '(Estilo FGV) Assinale a alternativa em que o conectivo destacado introduz ideia de CONCESSÃO (muito cobrada pela FGV):',
+            options: ['O suspeito fugiu, PORQUE ouviu a sirene.', 'A perícia chegou cedo, PORTANTO o local foi preservado.', 'EMBORA o suspeito negasse o crime, as digitais o incriminaram.', 'CASO haja mandado judicial, a busca será cumprida.', 'A testemunha depôs CONFORME determinou o delegado.'],
+            answer: 2,
+            explanation: '"Embora" (assim como conquanto, ainda que, posto que) é conjunção subordinativa concessiva, indicando fato contrário que não impede a ação principal.'
+          }
+        ]
+      },
+      'm1-ter': {
+        summary: [
+          'Princípio da Legalidade / Anterioridade (Art. 1º CP e Art. 5º, XXXIX CF): não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal (lei estrita, escrita, certa e prévia).',
+          'Tempo do crime (Art. 4º CP): Teoria da ATIVIDADE — considera-se praticado o crime no momento da ação ou omissão, ainda que outro seja o momento do resultado.',
+          'Lugar do crime (Art. 6º CP): Teoria da UBIQUIDADE (mista) — tanto o lugar da ação/omissão quanto onde se produziu ou deveria produzir-se o resultado. Mnemonico: L-U-T-A (Lugar = Ubiquidade; Tempo = Atividade).',
+          'Contagem de prazo penal (Art. 10 CP): INCLUI o dia do começo e exclui o último; prazos penais são improrrogáveis (não se prorrogam para dia útil, diferentemente do CPP).'
+        ],
+        sources: [
+          { label: 'Código Penal (DL 2.848/1940) — Arts. 1º ao 12', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm' },
+          { label: 'Constituição Federal — Art. 5º, XXXIX e XL', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Caio, com 17 anos e 11 meses, dispara contra Tício em 10/03. Tício morre no hospital em 20/04, quando Caio já completara 18 anos. Segundo o Código Penal, Caio:',
+            options: ['Responde como adulto pelo homicídio consumado, pela teoria do resultado.', 'É inimputável penalmente (ato infracional), pois o CP adota a teoria da atividade para o tempo do crime.', 'Responde como adulto apenas se o disparo tiver ocorrido em outro Estado.', 'Responde por tentativa como menor e por consumação como adulto.', 'É punido pela teoria da ubiquidade aplicada ao tempo do crime.'],
+            answer: 1,
+            explanation: 'Pelo Art. 4º do CP (Teoria da Atividade), o tempo do crime é o momento da ação/omissão. Como Caio tinha 17 anos ao atirar, é inimputável (ECA).'
+          },
+          {
+            q: '(Estilo FGV) Um réu inicia o cumprimento de pena privativa de liberdade de 10 dias em 01/05 às 23h. Pela regra do Art. 10 do Código Penal, o último dia da pena será:',
+            options: ['11/05, pois exclui-se o dia do começo.', '10/05, pois inclui-se o dia do começo no cômputo do prazo penal.', '12/05, se 10/05 cair em domingo.', '10/05 às 23h, computando-se hora a hora.', '09/05, desprezando-se frações de dia.'],
+            answer: 1,
+            explanation: 'Art. 10 CP: o dia do começo inclui-se no cômputo do prazo (01/05 conta como dia 1, encerrando em 10/05), e desprezam-se as frações de dia (Art. 11).'
+          },
+          {
+            q: '(Estilo FGV) Para definir o LUGAR do crime em delitos à distância (ação no Brasil e resultado no exterior), o Art. 6º do CP adota a teoria:',
+            options: ['Da atividade.', 'Do resultado.', 'Da ubiquidade (mista).', 'Da territorialidade absoluta.', 'Da nacionalidade passiva.'],
+            answer: 2,
+            explanation: 'Art. 6º CP adota a Teoria da Ubiquidade: considera-se lugar do crime tanto onde ocorreu a ação/omissão quanto onde se produziu ou deveria produzir-se o resultado.'
+          }
+        ]
+      },
+      'm1-qua': {
+        summary: [
+          'Art. 1º CF — Fundamentos da República (SO-CI-DI-VA-PLU): Soberania, Cidadania, Dignidade da pessoa humana, Valores sociais do trabalho e da livre iniciativa, Pluralismo político.',
+          'Art. 2º CF — Poderes da União, independentes e harmônicos entre si: Legislativo, Executivo e Judiciário.',
+          'Art. 3º CF — Objetivos Fundamentais (verbos no infinitivo: CON-GA-ER-PRO): Construir sociedade livre/justa/solidária; Garantir desenvolvimento nacional; Erradicar pobreza e marginalização; Promover o bem de todos sem preconceitos.',
+          'Art. 4º CF — Princípios das Relações Internacionais: independência nacional, prevalência dos direitos humanos, autodeterminação dos povos, não-intervenção, igualdade entre Estados, defesa da paz, solução pacífica, repúdio ao terrorismo e ao racismo, cooperação e concessão de asilo político.'
+        ],
+        sources: [
+          { label: 'Constituição Federal de 1988 — Arts. 1º ao 4º', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Nos termos da Constituição Federal de 1988, constitui FUNDAMENTO da República Federativa do Brasil (Art. 1º):',
+            options: ['Erradicar a pobreza e a marginalização.', 'A prevalência dos direitos humanos nas relações internacionais.', 'O pluralismo político.', 'A concessão de asilo político.', 'Garantir o desenvolvimento nacional.'],
+            answer: 2,
+            explanation: 'Pluralismo político é fundamento (Art. 1º, V). Erradicar pobreza e garantir desenvolvimento são objetivos (Art. 3º); prevalência de DH e asilo político são princípios de relações internacionais (Art. 4º).'
+          },
+          {
+            q: '(Estilo FGV) Assinale a opção que apresenta corretamente um princípio que rege a República Federativa do Brasil nas suas RELAÇÕES INTERNACIONAIS (Art. 4º CF):',
+            options: ['Valores sociais do trabalho e da livre iniciativa.', 'Repúdio ao terrorismo e ao racismo.', 'Construção de uma sociedade livre, justa e solidária.', 'Separação e harmonia entre os Poderes.', 'Soberania popular por meio de plebiscito.'],
+            answer: 1,
+            explanation: 'O Art. 4º, VIII da CF/88 prevê expressamente o repúdio ao terrorismo e ao racismo como princípio das relações internacionais.'
+          }
+        ]
+      },
+      'm1-qui': {
+        summary: [
+          'LC nº 129/2013 (Lei Orgânica da PCMG): a PCMG é órgão permanente do Estado, essencial à segurança pública e à função jurisdicional, dirigida por Delegado de Polícia de carreira.',
+          'Competência da PCMG: funções de polícia judiciária e apuração de infrações penais, exceto as militares (Art. 144, §4º CF e LC 129/2013).',
+          'Lei nº 8.072/90 (Crimes Hediondos): rol TAXATIVO (sistema legal) — ex.: homicídio qualificado, latrocínio, extorsão mediante sequestro, estupro, estupro de vulnerável, genocídio, posse/porte de arma de uso proibido.',
+          'Equiparados a hediondos (3T — Art. 5º, XLIII CF): Tortura, Tráfico ilícito de entorpecentes e Terrorismo. Todos são insuscetíveis de anistia, graça, indulto e fiança (mas cabe liberdade provisória sem fiança!).'
+        ],
+        sources: [
+          { label: 'ALMG — Lei Complementar nº 129/2013 (PCMG)', url: 'https://www.almg.gov.br/legislacao-mineira/texto/LCP/129/2013/' },
+          { label: 'Planalto — Lei nº 8.072/1990 (Crimes Hediondos)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8072.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) De acordo com a LC nº 129/2013 (Lei Orgânica da PCMG), compete à Polícia Civil de Minas Gerais:',
+            options: ['O policiamento ostensivo e a preservação da ordem pública.', 'As funções de polícia judiciária e a apuração de infrações penais, inclusive as militares.', 'As funções de polícia judiciária e a apuração de infrações penais, exceto as militares.', 'Apenas a execução de perícias criminais, sem atribuição investigativa.', 'O julgamento administrativo de crimes dolosos contra a vida.'],
+            answer: 2,
+            explanation: 'A PCMG exerce com exclusividade as funções de polícia judiciária e apuração de infrações penais no âmbito estadual, exceto as militares.'
+          },
+          {
+            q: '(Estilo FGV) Sobre a Lei nº 8.072/1990 (Crimes Hediondos), assinale a alternativa CORRETA:',
+            options: ['O Brasil adota o sistema judicial, permitindo ao juiz classificar qualquer crime grave como hediondo.', 'Os crimes hediondos são insuscetíveis de anistia, graça, indulto e fiança.', 'O homicídio simples nunca poderá ser considerado crime hediondo.', 'A pena por crime hediondo deve ser cumprida integralmente em regime fechado.', 'A liberdade provisória sem fiança é vedada pela Lei nº 8.072/90.'],
+            answer: 1,
+            explanation: 'Art. 2º da Lei 8.072/90: crimes hediondos e equiparados são insuscetíveis de anistia, graça, indulto e fiança. Homicídio simples em atividade típica de grupo de extermínio é hediondo; regime integralmente fechado é inconstitucional (STF).'
+          }
+        ]
+      },
+      'm1-sex': {
+        summary: [
+          'Perícia médico-legal: exame técnico realizado por perito oficial (médico-legista/odonto-legista) portador de diploma de curso superior (Art. 159 CPP). Na falta de perito oficial, 2 pessoas idôneas com diploma superior.',
+          'Documentos médico-legais principais: Relatório (Auto = ditado ao escrivão; Laudo = redigido pelo perito), Parecer (opinião técnica de especialista sobre dúvida em laudo, NÃO tem descrição), Atestado (afirmação simples de fato médico) e Notificação (comunicação compulsória).',
+          'Partes do Relatório Médico-Legal (7 partes): Preâmbulo, Quesitos, Histórico/Comemorativo, Descrição (visum et repertum — parte mais importante!), Discussão, Conclusão e Resposta aos Quesitos.',
+          'Pegadinha FGV: o Parecer Médico-Legal NÃO possui a parte de "Descrição", pois não examina diretamente o objeto/vítima.'
+        ],
+        sources: [
+          { label: 'CPP — Arts. 158 ao 184 (Do Exame de Corpo de Delito e Perícias)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) No relatório médico-legal, a parte considerada a mais importante — denominada "visum et repertum" (o que foi visto e encontrado) — corresponde:',
+            options: ['Ao preâmbulo.', 'Ao histórico ou comemorativo.', 'À descrição.', 'À discussão.', 'Aos quesitos.'],
+            answer: 2,
+            explanation: 'A Descrição ("visum et repertum") registra objetivamente todas as lesões e achados periciais, constituindo a peça fundamental do laudo.'
+          },
+          {
+            q: '(Estilo FGV) Diferencia-se o Parecer Médico-Legal do Relatório Médico-Legal porque no Parecer:',
+            options: ['É obrigatória a presença de dois peritos oficiais.', 'Não existe a parte da Descrição, pois o parecerista analisa dados/laudos já produzidos.', 'Não há conclusão nem resposta aos quesitos.', 'Só pode ser elaborado durante o inquérito policial.', 'Substitui integralmente o exame de corpo de delito direto.'],
+            answer: 1,
+            explanation: 'O Parecer é uma consulta técnica sobre divergências ou dúvidas em laudos anteriores; por isso, dispensa a Descrição ("visum et repertum").'
+          }
+        ]
+      },
+      'm1-sab': {
+        summary: [
+          'Direitos Humanos — Características: Universalidade, Indivisibilidade, Interdependência, Inalienabilidade, Imprescritibilidade, Irrenunciabilidade e Historicidade (conquista histórica progressiva).',
+          'Gerações/Dimensões (Karel Vasak): 1ª (Liberdade — civis/políticos), 2ª (Igualdade — sociais/econômicos/culturais), 3ª (Fraternidade — difusos, meio ambiente, paz).',
+          'Redes TCP/IP: TCP (orientado à conexão, confiável, 3-way handshake SYN/SYN-ACK/ACK) vs UDP (sem conexão, mais rápido, ex.: DNS consulta padrão, DHCP, VoIP).',
+          'Portas clássicas: DNS = 53 (UDP/TCP), DHCP = 67/68 (UDP), HTTP = 80, HTTPS = 443, SSH = 22, SMTP = 25/587, SNMP = 161/162.'
+        ],
+        sources: [
+          { label: 'ONU — Declaração Universal dos Direitos Humanos (1948)', url: 'https://www.unicef.org/brazil/declaracao-universal-dos-direitos-humanos' },
+          { label: 'RFC 793 / IETF — Protocolo TCP', url: 'https://datatracker.ietf.org/doc/html/rfc793' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Em Teoria Geral dos Direitos Humanos, a característica segundo a qual os direitos civis, políticos, econômicos e sociais formam um bloco único, não podendo ser fracionados, denomina-se:',
+            options: ['Relatividade.', 'Indivisibilidade.', 'Taxatividade.', 'Disponibilidade.', 'Subsidiariedade.'],
+            answer: 1,
+            explanation: 'A indivisibilidade significa que todos os direitos humanos têm igual valor e compõem uma unidade indissociável (Conferência de Viena, 1993).'
+          },
+          {
+            q: '(Estilo FGV — Perfil SI) Em uma rede corporativa TCP/IP, o protocolo responsável por atribuir automaticamente endereço IP, máscara de sub-rede e gateway padrão aos hosts e a porta padrão utilizada pelo servidor são:',
+            options: ['DNS — porta 53 TCP.', 'DHCP — porta 67 UDP.', 'SNMP — porta 161 UDP.', 'ARP — porta 80 TCP.', 'ICMP — porta 68 TCP.'],
+            answer: 1,
+            explanation: 'O DHCP atribui configurações de rede dinamicamente utilizando UDP portas 67 (servidor) e 68 (cliente).'
+          }
+        ]
+      },
+      'm1-dom': {
+        summary: [
+          'Revisão ativa da Meta 1: revise todas as anotações registradas no Caderno de Erros durante a semana.',
+          'Pontos de maior incidência FGV na Semana 1: coesão/conectivos, LUTA (Art. 4º e 6º CP), Art. 1º vs Art. 3º vs Art. 4º CF, rol taxativo de hediondos e visum et repertum.',
+          'Treine resolver cada questão em no máximo 90 segundos, anotando o motivo real do erro (desatenção, lacuna de lei seca ou pegadinha da banca).'
+        ],
+        sources: [
+          { label: 'Planalto — Portal da Legislação Federal', url: 'https://www4.planalto.gov.br/legislacao/' }
+        ],
+        questions: [
+          {
+            q: '(Revisão Meta 1) Assinale a associação INCORRETA entre instituto e fundamento legal/doutrinário:',
+            options: ['Tempo do crime — Teoria da Atividade (Art. 4º CP).', 'Prazo penal — Inclui o dia do começo (Art. 10 CP).', 'Concessão de asilo político — Objetivo Fundamental (Art. 3º CF).', 'Crimes hediondos — Insuscetíveis de fiança (Lei 8.072/90).', 'Descrição do laudo — Visum et repertum (Medicina Legal).'],
+            answer: 2,
+            explanation: 'Concessão de asilo político é princípio das Relações Internacionais (Art. 4º, X CF), e não Objetivo Fundamental (Art. 3º).'
+          },
+          {
+            q: '(Revisão Meta 1) Sobre a PCMG e o protocolo DNS em redes, é CORRETO afirmar que:',
+            options: ['A PCMG apura crimes militares estaduais e o DNS opera apenas na porta 80.', 'A PCMG exerce polícia judiciária estadual (exceto crimes militares) e o DNS traduz nomes de domínio em endereços IP na porta 53.', 'A PCMG é chefiada por oficial da PM e o DNS distribui endereços IP dinâmicos.', 'A PCMG não realiza investigações criminais e o DNS atua na camada física.', 'A PCMG integra o Poder Judiciário e o DNS é protocolo exclusivo de criptografia.'],
+            answer: 1,
+            explanation: 'A PCMG tem função de polícia judiciária estadual (exceto infrações militares) e o DNS resolve nomes de domínio para IP na porta 53.'
+          }
+        ]
+      },
+      'm2-seg': {
+        summary: [
+          'Denotação (sentido literal, de dicionário) vs Conotação (sentido figurado, metafórico, contextual).',
+          'Polissemia: uma mesma palavra com múltiplos sentidos ligados por uma origem comum (ex.: "cabeça" do prego, do corpo, da chapa).',
+          'Homonímia (palavras distintas com mesma grafia/som: manga fruta vs manga camisa) vs Paronímia (palavras parecidas com sentidos distintos: ratificar = confirmar vs retificar = corrigir; infligir = aplicar pena vs infringir = violar lei).',
+          'FGV adora cobrar parônimos jurídicos e policiais: mandado (ordem judicial) vs mandato (procuração/cargo político); flagrante (evidente/no ato) vs fragrante (perfumado).'
+        ],
+        sources: [
+          { label: 'Manual de Redação da Presidência — Clareza e Precisão', url: 'https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Assinale a frase em que o emprego do parônimo está CORRETO conforme a norma culta:',
+            options: ['O delegado cumpriu o mandato de prisão expedido pelo juiz.', 'O réu foi preso em fragrante delito durante o roubo.', 'A testemunha retificou seu depoimento anterior, corrigindo o horário informado.', 'O infrator infligiu a lei penal ao portar arma sem registro.', 'O perito descriminou todos os objetos apreendidos no auto.'],
+            answer: 2,
+            explanation: 'Retificar = corrigir (correto!). Os demais estão trocados: mandado (ordem), flagrante (no ato), infringiu (violou), discriminou (listou/detalhou).'
+          },
+          {
+            q: '(Estilo FGV) Em "A investigação jogou luz sobre o esquema criminoso", a expressão "jogou luz" foi empregada em sentido:',
+            options: ['Denotativo, pois houve uso de lanternas na perícia.', 'Conotativo, significando "esclareceu".', 'Paronímico, por semelhança sonora.', 'Homonímico perfeito.', 'Antonímico de "revelou".'],
+            answer: 1,
+            explanation: 'Trata-se de linguagem figurada (metáfora / sentido conotativo), equivalendo a "esclareceu, tornou evidente".'
+          }
+        ]
+      },
+      'm2-ter': {
+        summary: [
+          'Inquérito Policial (Arts. 4º ao 23 CPP): procedimento administrativo, pré-processual, escrito, sigiloso (Súmula Vinculante 14 garante ao defensor acesso aos elementos JÁ documentados), dispensável, inquisitivo e indisponível (Art. 17: delegado NÃO pode arquivar autos de IP!).',
+          'Prazos do IP (Art. 10 CPP — regra geral): 10 dias se indiciado PRESO; 30 dias se SOLTO (prorrogável). Atenção: prazo processual (Art. 798 CPP) EXCLUI o dia do começo!',
+          'Instauração (Art. 5º CPP): crime de ação pública incondicionada (de ofício, requisição do juiz/MP ou requerimento do ofendido); condicionada (depende de representação); privada (depende de requerimento de quem tenha qualidade).',
+          'Art. 18 CPP: depois de ordenado o arquivamento por falta de base para denúncia, a autoridade policial pode proceder a novas pesquisas se tiver notícia de NOVAS PROVAS.'
+        ],
+        sources: [
+          { label: 'Código de Processo Penal (DL 3.689/1941) — Arts. 4º ao 23', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm' },
+          { label: 'STF — Súmula Vinculante 14', url: 'https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26&sumula=1230' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Sobre o Inquérito Policial (Arts. 4º ao 23 do CPP), assinale a alternativa CORRETA:',
+            options: ['A autoridade policial poderá mandar arquivar autos de inquérito quando verificar manifesta atipicidade.', 'O inquérito policial é peça indispensável para o oferecimento da denúncia pelo Ministério Público.', 'O prazo geral para conclusão do inquérito policial, estando o indiciado preso, é de 10 dias.', 'O sigilo do inquérito impede o advogado constituído de acessar provas já documentadas nos autos.', 'Nos crimes de ação penal privada, o delegado pode instaurar o inquérito de ofício.'],
+            answer: 2,
+            explanation: 'Art. 10 CPP: 10 dias preso, 30 dias solto. Delegado não arquiva IP (Art. 17); IP é dispensável; SV 14 assegura acesso ao já documentado; ação privada exige requerimento.'
+          },
+          {
+            q: '(Estilo FGV) Conforme a Súmula Vinculante nº 14 do STF, é direito do defensor, no interesse do representado, ter acesso amplo aos elementos de prova que:',
+            options: ['Ainda estejam em andamento sob sigilo, como interceptações telefônicas em curso.', 'Já documentados em procedimento investigatório realizado por órgão com competência de polícia judiciária, digam respeito ao exercício do direito de defesa.', 'Sejam exclusivamente testemunhais, vedado acesso a laudos periciais.', 'Tenham sido autorizados apenas após o recebimento da denúncia.', 'Sejam públicos, excluídos todos os inquéritos sigilosos.'],
+            answer: 1,
+            explanation: 'A SV 14 garante acesso amplo aos elementos JÁ documentados nos autos, não alcançando diligências sigilosas ainda em andamento.'
+          },
+          {
+            q: '(Estilo FGV) Após o arquivamento do inquérito policial por falta de base para a denúncia, a autoridade policial:',
+            options: ['Fica impedida permanentemente de realizar qualquer diligência sobre o fato.', 'Poderá proceder a novas pesquisas se de outras provas tiver notícia (Art. 18 CPP).', 'Pode oferecer denúncia diretamente ao juiz se encontrar nova testemunha.', 'Deve aguardar autorização do STF para reabrir investigações.', 'Só pode investigar novamente em crimes hediondos.'],
+            answer: 1,
+            explanation: 'Art. 18 CPP: ordenado o arquivamento do inquérito por falta de base para a denúncia, a autoridade policial poderá proceder a novas pesquisas se de outras provas tiver notícia.'
+          }
+        ]
+      },
+      'm2-qua': {
+        summary: [
+          'Princípios expressos da Administração Pública (Art. 37, caput CF — LIMPE): Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência.',
+          'Legalidade administrativa: o particular pode fazer tudo o que a lei não proíbe; o agente público SÓ pode fazer o que a lei autoriza ou determina.',
+          'Administração Direta (entes federados: União, Estados, DF e Municípios — órgãos sem personalidade jurídica própria, via DESCONCENTRAÇÃO).',
+          'Administração Indireta (DESCENTRALIZAÇÃO — pessoas jurídicas próprias): Autarquias, Fundações Públicas, Empresas Públicas (capital 100% público, qualquer forma societária) e Sociedades de Economia Mista (capital misto com maioria pública votante, sempre S/A).'
+        ],
+        sources: [
+          { label: 'Constituição Federal — Art. 37 (Administração Pública)', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+          { label: 'Decreto-Lei nº 200/1967 — Organização da Adm. Federal', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) A distribuição interna de competências entre delegacias especializadas dentro da própria Polícia Civil de Minas Gerais caracteriza o fenômeno administrativo da:',
+            options: ['Descentralização por outorga.', 'Desconcentração administrativa.', 'Delegação contratual.', 'Privatização funcional.', 'Desestatização.'],
+            answer: 1,
+            explanation: 'Desconcentração cria órgãos internos dentro da MESMA pessoa jurídica (mantém hierarquia). Descentralização transfere a outra pessoa jurídica (sem hierarquia, apenas vinculação).'
+          },
+          {
+            q: '(Estilo FGV) Um prefeito utiliza verba pública para divulgar obra estadual inserindo seu nome pessoal e slogan de campanha nos cartazes oficiais. Tal conduta viola diretamente o princípio constitucional da:',
+            options: ['Eficiência.', 'Impessoalidade (Art. 37, §1º CF).', 'Continuidade do serviço público.', 'Autotutela.', 'Especialidade.'],
+            answer: 1,
+            explanation: 'O Art. 37, §1º CF proíbe nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades em publicidade oficial — corolário da Impessoalidade.'
+          }
+        ]
+      },
+      'm2-qui': {
+        summary: [
+          'LC nº 129/2013 (PCMG): Chefia da PCMG exercida pelo Chefe da Polícia Civil, nomeado pelo Governador dentre Delegados de Polícia integrantes do nível final da carreira (Delegado-Geral).',
+          'Órgãos superiores da PCMG: Chefia da PCMG, Conselho Superior da PCMG e Corregedoria-Geral de Polícia Civil.',
+          'Lei nº 11.340/2006 (Maria da Penha): violência doméstica e familiar contra a mulher (âmbito da unidade doméstica, família ou qualquer relação íntima de afeto, independentemente de coabitação).',
+          '5 formas de violência (Art. 7º — F-P-S-P-M): Física, Psicológica, Sexual, Patrimonial e Moral. Súmula 542 STJ: ação penal em lesão corporal (mesmo leve) contra mulher no âmbito doméstico é PÚBLICA INCONDICIONADA.'
+        ],
+        sources: [
+          { label: 'ALMG — LC nº 129/2013 (Estrutura Orgânica PCMG)', url: 'https://www.almg.gov.br/legislacao-mineira/texto/LCP/129/2013/' },
+          { label: 'Planalto — Lei nº 11.340/2006 (Lei Maria da Penha)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l11340.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Nos termos da Lei nº 11.340/2006 (Maria da Penha), a retenção ou subtração de documentos pessoais, bens ou instrumentos de trabalho da mulher configura violência:',
+            options: ['Moral.', 'Patrimonial.', 'Psicológica.', 'Física indireta.', 'Institucional.'],
+            answer: 1,
+            explanation: 'Art. 7º, IV da Lei 11.340/06: violência patrimonial é a retenção, subtração, destruição parcial ou total de objetos, instrumentos de trabalho, documentos pessoais, bens e valores.'
+          },
+          {
+            q: '(Estilo FGV) Conforme a jurisprudência consolidada do STJ (Súmula 542) e a Lei Maria da Penha, a ação penal relativa ao crime de lesão corporal leve resultante de violência doméstica contra a mulher é:',
+            options: ['Pública condicionada à representação.', 'Privada.', 'Pública incondicionada.', 'Pública condicionada à requisição do Ministro da Justiça.', 'Sujeita à transação penal da Lei 9.099/95.'],
+            answer: 2,
+            explanation: 'Súmula 542 STJ: é pública incondicionada. Além disso, o Art. 41 da Lei 11.340/06 veda a aplicação da Lei 9.099/95 aos crimes praticados com violência doméstica contra a mulher.'
+          }
+        ]
+      },
+      'm2-sex': {
+        summary: [
+          'Criminologia: ciência EMPÍRICA (baseada na observação da realidade) e INTERDISCIPLINAR (dialoga com Direito, Sociologia, Psicologia, Medicina Legal).',
+          'Método: indutivo e empírico (diferente do Direito Penal, que é ciência normativa/dogmática e usa método dedutivo).',
+          '4 Objetos da Criminologia moderna: 1) Delito, 2) Delinquente, 3) Vítima e 4) Controle Social (formal: polícia, MP, Judiciário; informal: família, escola, religião).',
+          'Funções: explicar e prevenir o crime, intervir na pessoa do infrator e avaliar modelos de reação ao delito.'
+        ],
+        sources: [
+          { label: 'Edital PCMG 04/2024 — Conteúdo de Criminologia (Item 8)', url: 'https://conhecimento.fgv.br/' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) A Criminologia moderna distingue-se do Direito Penal quanto ao método e à natureza científica porque a Criminologia é uma ciência:',
+            options: ['Normativa e dedutiva, voltada à interpretação literal da lei.', 'Empírica e interdisciplinar, fundada na observação da realidade (método indutivo).', 'Exclusivamente biológica, focada apenas na genética do infrator.', 'Auxiliar da Medicina Legal, sem objeto próprio.', 'Abstrata e valorativa, dedicada ao dever-ser jurídico.'],
+            answer: 1,
+            explanation: 'A Criminologia é ciência do "ser" (empírica, indutiva e interdisciplinar), enquanto o Direito Penal é ciência do "dever-ser" (normativa e dedutiva).'
+          },
+          {
+            q: '(Estilo FGV) Na Criminologia contemporânea, são considerados os quatro objetos fundamentais de estudo:',
+            options: ['Lei penal, juiz, pena e prisão.', 'Delito, delinquente, vítima e controle social.', 'Inquérito, denúncia, sentença e execução.', 'Dolo, culpa, ilicitude e culpabilidade.', 'Polícia, Ministério Público, Defensoria e Judiciário.'],
+            answer: 1,
+            explanation: 'Os quatro pilares da Criminologia moderna são: o crime (delito), o criminoso (delinquente), a vítima e o controle social (formal e informal).'
+          }
+        ]
+      },
+      'm2-sab': {
+        summary: [
+          'Sistema Global (ONU): Carta da ONU (1945), DUDH (1948), Pacto de Direitos Civis e Políticos e Pacto de Direitos Econômicos, Sociais e Culturais (1966).',
+          'Sistema Interamericano (OEA): Convenção Americana de Direitos Humanos (Pacto de San José da Costa Rica, 1969). Dois órgãos principais: Comissão Interamericana (sede em Washington; recebe petições de indivíduos) e Corte Interamericana (sede em San José; função jurisdicional — só Estados e a Comissão podem acioná-la, NÃO o indivíduo diretamente!).',
+          'RLM — Tabela-verdade essencial: Condicional (P → Q) só é FALSA quando P = V e Q = F (Vera Fischer é Falsa).',
+          'Negação de (P → Q): P ∧ ¬Q (mantém a primeira E nega a segunda — regra do MANÉ). Equivalência de (P → Q): ¬Q → ¬P (contrapositiva) ou ¬P ∨ Q (regra do NEYMAR).'
+        ],
+        sources: [
+          { label: 'Planalto — Decreto nº 678/1992 (Pacto de San José da Costa Rica)', url: 'https://www.planalto.gov.br/ccivil_03/decreto/d0678.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) No Sistema Interamericano de Direitos Humanos (Pacto de San José da Costa Rica), uma pessoa física vítima de violação de direitos humanos no Brasil pode peticionar diretamente:',
+            options: ['À Corte Interamericana de Direitos Humanos.', 'À Comissão Interamericana de Direitos Humanos, após esgotamento dos recursos internos (em regra).', 'Ao Conselho de Segurança da ONU.', 'Exclusivamente ao Supremo Tribunal Federal, sem acesso ao sistema regional.', 'À Corte Internacional de Justiça de Haia.'],
+            answer: 1,
+            explanation: 'Indivíduos e ONGs peticionam à COMISSÃO Interamericana (Art. 44 CADH). Apenas Estados-partes e a própria Comissão podem submeter casos à Corte Interamericana.'
+          },
+          {
+            q: '(Estilo FGV — Perfil SI) A negação lógica da proposição "Se o suspeito confessa, então o inquérito termina rápido" é:',
+            options: ['Se o suspeito não confessa, então o inquérito não termina rápido.', 'O suspeito não confessa e o inquérito não termina rápido.', 'O suspeito confessa e o inquérito não termina rápido.', 'O suspeito não confessa ou o inquérito termina rápido.', 'Se o inquérito não termina rápido, então o suspeito não confessa.'],
+            answer: 2,
+            explanation: 'Negação de P → Q é P ∧ ¬Q (regra do MANÉ: mantém a 1ª e nega a 2ª): "O suspeito confessa E o inquérito não termina rápido".'
+          }
+        ]
+      },
+      'm2-dom': {
+        summary: [
+          'Revisão ativa da Meta 2: revise erros de Inquérito Policial (CPP), LIMPE/Desconcentração (Adm), Maria da Penha, Criminologia e Lógica Proposicional.',
+          'Foco em pegadinhas clássicas: prazo de IP (exclui dia do começo) vs prazo penal (inclui dia do começo); Súmula 542 STJ; Comissão vs Corte Interamericana.'
+        ],
+        sources: [
+          { label: 'Planalto — CPP (DL 3.689/1941)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm' }
+        ],
+        questions: [
+          {
+            q: '(Revisão Meta 2) Qual proposição abaixo é logicamente EQUIVALENTE a "Se há flagrante, então o delegado lavra o auto"?',
+            options: ['Se não há flagrante, então o delegado não lavra o auto.', 'Se o delegado não lavra o auto, então não há flagrante.', 'Há flagrante e o delegado não lavra o auto.', 'Se o delegado lavra o auto, então há flagrante.', 'Não há flagrante e o delegado lavra o auto.'],
+            answer: 1,
+            explanation: 'A contrapositiva (¬Q → ¬P) é sempre equivalente à condicional original (P → Q).'
+          },
+          {
+            q: '(Revisão Meta 2) Marque a opção CORRETA sobre a Administração Indireta e o Inquérito Policial:',
+            options: ['Autarquias integram a Administração Direta e o delegado pode arquivar o IP.', 'Empresas públicas têm capital 100% público e o IP é procedimento administrativo inquisitivo.', 'Sociedades de economia mista podem adotar qualquer forma societária e o IP é indispensável.', 'Fundações públicas não possuem personalidade jurídica própria.', 'O arquivamento do IP impede novas pesquisas mesmo com novas provas.'],
+            answer: 1,
+            explanation: 'Empresas públicas possuem capital integralmente público (qualquer forma societária), e o IP tem natureza administrativa, inquisitiva e dispensável.'
+          }
+        ]
+      },
+      'm3-seg': {
+        summary: [
+          'Vírgula proibida: NUNCA separar sujeito do predicado, nem verbo do seu complemento direto/indireto (exceto se houver termo intercalado entre duas vírgulas).',
+          'Adjunto adverbial deslocado: de curta extensão (vírgula facultativa); de longa extensão (vírgula obrigatória).',
+          'Oração subordinada adjetiva EXPLICATIVA (com vírgulas — refere-se ao todo) vs RESTRITIVA (sem vírgulas — delimita parte do conjunto). A FGV cobra muito a mudança de sentido causada pela retirada/inclusão da vírgula!',
+          'Termos da oração: aposto explicativo vem entre vírgulas; vocativo sempre isolado por vírgula.'
+        ],
+        sources: [
+          { label: 'Manual de Redação da Presidência — Pontuação e Sintaxe', url: 'https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Compare as frases: (I) "Os policiais, que concluíram o curso, foram promovidos." e (II) "Os policiais que concluíram o curso foram promovidos." A diferença de sentido reside no fato de que:',
+            options: ['Em I, apenas parte dos policiais concluiu o curso.', 'Em I, todos os policiais mencionados concluíram o curso (oração adjetiva explicativa); em II, apenas os que concluíram foram promovidos (restritiva).', 'Ambas possuem exatamente o mesmo sentido, sendo a vírgula estilística.', 'Em II, há erro grave de pontuação entre sujeito e verbo.', 'Em I, o sujeito é indeterminado.'],
+            answer: 1,
+            explanation: 'A oração adjetiva explicativa (entre vírgulas) generaliza a qualidade a todo o conjunto; a restritiva (sem vírgulas) restringe o universo apenas à parcela especificada.'
+          },
+          {
+            q: '(Estilo FGV) Assinale a frase com pontuação INTEIRAMENTE CORRETA:',
+            options: ['O investigador responsável pelo caso, entregou o relatório ao delegado.', 'Durante a madrugada de ontem, os agentes cumpriram o mandado.', 'O delegado determinou, que as testemunhas fossem ouvidas.', 'A perícia técnica concluiu, o exame balístico no prazo.', 'Todos os suspeitos, fugiram antes da chegada da viatura.'],
+            answer: 1,
+            explanation: 'Em B, a vírgula isola corretamente o adjunto adverbial deslocado ("Durante a madrugada de ontem"). Nas demais, separa-se indevidamente sujeito do verbo ou verbo do objeto.'
+          }
+        ]
+      },
+      'm3-ter': {
+        summary: [
+          'Conceito analítico de crime (tripartido): Fato Típico + Ilícito (Antijurídico) + Culpável.',
+          'Elementos do Fato Típico: Conduta (dolosa ou culposa), Resultado (nos crimes materiais), Nexo causal (Art. 13 CP — equivalência dos antecedentes / conditio sine qua non) e Tipicidade.',
+          'Dolo direto (quis o resultado) vs Dolo eventual (assumiu o risco de produzi-lo) vs Culpa consciente (prevê o resultado, mas acredita sinceramente que pode evitá-lo — Art. 18 CP).',
+          'Tentativa (Art. 14, II CP): iniciada a execução, não se consuma por circunstâncias ALHEIAS à vontade do agente (pena reduzida de 1/3 a 2/3). Desistência voluntária e arrependimento eficaz (Art. 15 CP): agente impede por vontade própria — responde SÓ pelos atos já praticados (Ponte de Ouro).'
+        ],
+        sources: [
+          { label: 'Código Penal — Arts. 13 ao 19 (Do Crime)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Marcos dispara contra João com intenção de matar, acertando-o no braço. Embora ainda tenha 5 munições no revólver e pudesse prosseguir, Marcos decide voluntariamente parar de atirar e vai embora. João sobrevive com lesão leve. Marcos responderá por:',
+            options: ['Tentativa de homicídio com pena reduzida de 1/3 a 2/3.', 'Apenas lesão corporal (desistência voluntária — Art. 15 do CP).', 'Arrependimento posterior, com redução de pena.', 'Fato atípico, por desistência absoluta.', 'Homicídio culposo tentado.'],
+            answer: 1,
+            explanation: 'Art. 15 CP (Desistência Voluntária): podendo prosseguir, o agente desiste voluntariamente da execução; responde apenas pelos atos já praticados (lesão corporal).'
+          },
+          {
+            q: '(Estilo FGV) A diferença central entre DOLO EVENTUAL e CULPA CONSCIENTE está em que:',
+            options: ['Na culpa consciente o agente não prevê o resultado; no dolo eventual prevê.', 'Em ambos há previsão do resultado, mas no dolo eventual o agente assume o risco (é indiferente), enquanto na culpa consciente acredita sinceramente que o evitará.', 'O dolo eventual só existe em crimes omissivos.', 'A culpa consciente é punida com a mesma pena do dolo direto.', 'Não existe previsão do resultado em nenhuma das duas hipóteses.'],
+            answer: 1,
+            explanation: 'Tanto no dolo eventual quanto na culpa consciente há previsão do resultado; a distinção está na postura volitiva (assumir o risco vs confiar sinceramente na evitação).'
+          },
+          {
+            q: '(Estilo FGV) Segundo o Art. 14, parágrafo único do Código Penal, salvo disposição em contrário, pune-se a tentativa com a pena correspondente ao crime consumado, diminuída de:',
+            options: ['Um sexto a metade.', 'Um terço a dois terços.', 'Metade a dois terços.', 'Um quarto a metade.', 'Um décimo a um terço.'],
+            answer: 1,
+            explanation: 'Art. 14, parágrafo único CP: a tentativa é punida com a pena do crime consumado diminuída de 1/3 a 2/3, conforme o iter criminis percorrido.'
+          }
+        ]
+      },
+      'm3-qua': {
+        summary: [
+          'Inviolabilidade domiciliar (Art. 5º, XI CF): casa é asilo inviolável; só se entra sem consentimento em caso de flagrante delito, desastre, para prestar socorro, ou, DURANTE O DIA, por determinação judicial.',
+          'Sigilo das comunicações (Art. 5º, XII CF): interceptação telefônica exige ordem judicial, para fins de investigação criminal ou instrução processual penal (Lei 9.296/96).',
+          'Prisão (Art. 5º, LXI CF): ninguém será preso senão em flagrante delito ou por ordem escrita e fundamentada de autoridade judiciária competente (salvo transgressão militar ou crime propriamente militar).',
+          'Remédios Constitucionais: Habeas Corpus (liberdade de locomoção, gratuito), Mandado de Segurança (direito líquido e certo não amparado por HC/HD), Habeas Data (informações pessoais em bancos públicos, gratuito), Mandado de Injunção (falta de norma regulamentadora) e Ação Popular (cidadão).'
+        ],
+        sources: [
+          { label: 'Constituição Federal de 1988 — Art. 5º', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Policiais civis recebem mandado judicial de busca e apreensão domiciliar. Sem consentimento do morador e sem situação de flagrante, desastre ou socorro, o cumprimento do mandado:',
+            options: ['Pode ocorrer a qualquer hora do dia ou da noite.', 'Somente poderá ocorrer durante o dia (Art. 5º, XI CF).', 'Depende de autorização do Ministério Público à noite.', 'É nulo, pois a casa é absolutamente inviolável.', 'Pode ocorrer à noite se houver suspeita de crime hediondo.'],
+            answer: 1,
+            explanation: 'Art. 5º, XI CF: por determinação judicial, o ingresso em domicílio sem consentimento do morador somente é admitido durante o dia.'
+          },
+          {
+            q: '(Estilo FGV) Conforme o Art. 5º da Constituição Federal, são ações constitucionais GRATUITAS:',
+            options: ['Mandado de Segurança e Mandado de Injunção.', 'Habeas Corpus e Habeas Data (Art. 5º, LXXVII CF).', 'Ação Popular e Mandado de Segurança Coletivo.', 'Apenas o Habeas Corpus.', 'Todos os remédios constitucionais sem exceção.'],
+            answer: 1,
+            explanation: 'Art. 5º, LXXVII CF: são gratuitas as ações de habeas corpus e habeas data, e, na forma da lei, os atos necessários ao exercício da cidadania.'
+          },
+          {
+            q: '(Estilo FGV) Nos termos do Art. 5º, XLII e XLIV da CF/88, são crimes INAFIANÇÁVEIS e IMPRESCRITÍVEIS:',
+            options: ['Tráfico ilícito de entorpecentes e tortura.', 'Prática do racismo e ação de grupos armados, civis ou militares, contra a ordem constitucional e o Estado Democrático.', 'Homicídio qualificado e latrocínio.', 'Terrorismo e estupro de vulnerável.', 'Peculato e corrupção passiva.'],
+            answer: 1,
+            explanation: 'Inafiançáveis e IMPRESCRITÍVEIS (RA-ÇÃO): Racismo (XLII) e Ação de grupos armados contra a ordem constitucional (XLIV). Os 3T + Hediondos são inafiançáveis e insuscetíveis de graça/anistia, mas são prescritíveis.'
+          }
+        ]
+      },
+      'm3-qui': {
+        summary: [
+          'LC nº 129/2013: Superintendência de Investigação e Polícia Judiciária (SIPJ), Superintendência de Polícia Técnico-Científica (SPTC), Superintendência de Informações e Inteligência Policial (SIIP) e ACADEPOL (Academia de Polícia Civil — formação e aperfeiçoamento).',
+          'Lei Maria da Penha — Medidas Protetivas de Urgência (Arts. 18 a 24): podem ser concedidas de imediato pelo juiz (prazo de 48h após expediente da polícia), independentemente de boletim de ocorrência ou ação penal (Lei 14.550/2023!).',
+          'Art. 12-C da Lei 11.340/06: afastamento do agressor do lar pode ser determinado pelo JUIZ, pelo DELEGADO (quando o município não for sede de comarca) ou pelo POLICIAL (quando não houver comarca nem delegado disponível), comunicando ao juiz em 24h.',
+          'Art. 24-A da Lei 11.340/06: descumprir medida protetiva é crime (detenção de 2 a 5 anos — pena aumentada pela Lei 14.994/2024); na prisão em flagrante, APENAS a autoridade judicial pode conceder fiança.'
+        ],
+        sources: [
+          { label: 'ALMG — LC nº 129/2013 (Superintendências e ACADEPOL)', url: 'https://www.almg.gov.br/legislacao-mineira/texto/LCP/129/2013/' },
+          { label: 'Planalto — Lei nº 11.340/2006 (Arts. 12-C e 22 a 24-A)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l11340.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Em município que NÃO é sede de comarca, diante de risco atual ou iminente à vida ou integridade física da mulher em situação de violência doméstica, o Delegado de Polícia:',
+            options: ['Não pode afastar o agressor do lar, por reserva absoluta de jurisdição.', 'Pode determinar o afastamento imediato do agressor do lar, comunicando ao juiz em 24 horas (Art. 12-C).', 'Deve aguardar 48 horas pela decisão do Ministério Público.', 'Só pode agir se a vítima contratar advogado particular.', 'Pode decretar prisão preventiva diretamente.'],
+            answer: 1,
+            explanation: 'Art. 12-C, II da Lei 11.340/06 autoriza o delegado a determinar o afastamento imediato do lar quando o município não for sede de comarca, comunicando o juiz em 24h.'
+          },
+          {
+            q: '(Estilo FGV) Na hipótese de prisão em flagrante pelo crime de descumprimento de medida protetiva de urgência (Art. 24-A da Lei 11.340/06), a concessão de fiança:',
+            options: ['Pode ser arbitrada pelo Delegado de Polícia se a pena mínima for baixa.', 'Compete apenas à autoridade judicial.', 'É proibida de forma absoluta, por ser crime hediondo.', 'Depende da concordância expressa da vítima na delegacia.', 'É obrigatória mediante termo circunstanciado.'],
+            answer: 1,
+            explanation: 'Art. 24-A, §2º da Lei Maria da Penha: na hipótese de prisão em flagrante, apenas a autoridade judicial poderá conceder fiança.'
+          }
+        ]
+      },
+      'm3-sex': {
+        summary: [
+          'Traumatologia Forense — Energias de Ordem Mecânica: instrumentos perfurantes (ferida punctória), cortantes (ferida incisa — mais longa que profunda, bordas regulares, cauda de escoriação), contundentes (escoriação, equimose, hematoma, ferida contusa — bordas irregulares com pontes de tecido).',
+          'Instrumentos mistos: perfurocortantes (faca, punhal), cortocontundentes (machado, foice) e perfurocontundentes (projétil de arma de fogo — PAF).',
+          'Orifício de entrada de PAF: bordas invertidas, orla de escoriação, orla de enxugo (sinais de entrada em qualquer distância). Tiros à curta distância (queima-roupa): zona de tatuagem (pólvora incombusta incrustada — NÃO sai com lavagem!) e zona de esfumaçamento (fuligem — sai com lavagem).',
+          'Espectro Equimótico de Le Grand du Saulle (evolução da cor da equimose): vermelho (1º dia) → violáceo (2º–3º) → azulado (4º–6º) → esverdeado (7º–10º) → amarelado (12º+) → desaparece (~15–20 dias). Atenção: na conjuntiva ocular a equimose permanece vermelha!'
+        ],
+        sources: [
+          { label: 'Código Penal — Art. 129 (Lesões Corporais)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Em perícia de vítima atingida por projétil de arma de fogo (PAF), o médico-legista constata ao redor do orifício de entrada grãos de pólvora incombusta incrustados na derme, que não desaparecem com a lavagem. Trata-se da:',
+            options: ['Orla de enxugo.', 'Zona de esfumaçamento.', 'Zona de tatuagem (característica de tiro à curta distância).', 'Câmara de mina de Hoffmann.', 'Sinal de Benassi.'],
+            answer: 2,
+            explanation: 'A zona de tatuagem resulta da incrustação de grãos de pólvora incombusta na pele (tiro à curta distância) e não sai com a lavagem, ao contrário do esfumaçamento.'
+          },
+          {
+            q: '(Estilo FGV) Uma ferida com bordas irregulares, escoriadas, fundo anfractuoso e presença de "pontes de tecido" unindo as vertentes é típica de instrumento:',
+            options: ['Cortante (ferida incisa).', 'Perfurante (ferida punctória).', 'Contundente (ferida contusa).', 'Perfurocortante.', 'Térmico puro.'],
+            answer: 2,
+            explanation: 'As pontes de tecido íntegro no fundo da lesão e bordas irregulares são marcas clássicas da ferida contusa (ação contundente).'
+          }
+        ]
+      },
+      'm3-sab': {
+        summary: [
+          'Hierarquia dos Tratados de DH no Brasil (Art. 5º, §3º CF + RE 466.343 STF): aprovados em 2 turnos em cada Casa do Congresso por 3/5 dos votos = equivalentes a EMENDA CONSTITUCIONAL; aprovados pelo rito ordinário = status SUPRALEGAL (acima das leis, abaixo da CF).',
+          'Segurança da Informação (CID): Confidencialidade (criptografia), Integridade (hash SHA-256), Disponibilidade (backup/redundância) + Autenticidade e Não-Repúdio (assinatura digital com chave privada do emissor).',
+          'PGP e ICP-Brasil: criptografia híbrida (simétrica para os dados + assimétrica para a chave de sessão). Na ICP-Brasil, a Autoridade Certificadora (AC) emite certificados digitais X.509.',
+          'LGPD (Lei 13.709/2018): dado pessoal sensível (origem racial/étnica, convicção religiosa, saúde, biometria, dado genético). Atenção: Art. 4º, III — a LGPD NÃO se aplica ao tratamento de dados para fins exclusivos de segurança pública e investigação/repressão de infrações penais (regido por legislação específica).'
+        ],
+        sources: [
+          { label: 'Planalto — Lei nº 13.709/2018 (LGPD)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm' },
+          { label: 'ITI — Infraestrutura de Chaves Públicas Brasileira (ICP-Brasil)', url: 'https://www.gov.br/iti/pt-br' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Segundo o STF e o Art. 5º, §3º da CF/88, um tratado internacional sobre direitos humanos ratificado pelo Brasil pelo rito legislativo ORDINÁRIO (sem o quórum de 3/5 em dois turnos) possui hierarquia:',
+            options: ['De emenda constitucional.', 'Supralegal (acima das leis ordinárias e abaixo da Constituição).', 'De lei ordinária federal.', 'De decreto regulamentar.', 'Inconstitucional por vício formal.'],
+            answer: 1,
+            explanation: 'Conforme a tese da supralegalidade (STF, RE 466.343), tratados de DH não aprovados pelo rito do Art. 5º, §3º têm status supralegal (ex.: Pacto de San José).'
+          },
+          {
+            q: '(Estilo FGV — Perfil SI) Para assinar digitalmente um laudo eletrônico na ICP-Brasil garantindo autenticidade, integridade e não-repúdio, o perito aplica sobre o resumo criptográfico (hash) do documento:',
+            options: ['A chave pública do destinatário.', 'A sua própria chave privada.', 'A sua própria chave pública.', 'Uma senha simétrica compartilhada em texto claro.', 'Apenas o algoritmo Base64.'],
+            answer: 1,
+            explanation: 'Na assinatura digital, o emissor cifra o hash do documento com sua CHAVE PRIVADA; qualquer pessoa verifica a autenticidade usando a chave pública correspondente.'
+          }
+        ]
+      },
+      'm3-dom': {
+        summary: [
+          'Revisão cumulativa (Metas 1 a 3): consolide Teoria do Crime (Art. 14 e 15 CP), Art. 5º CF, Medidas Protetivas (Art. 12-C e 24-A LMP), Traumatologia (PAF/equimoses) e Hierarquia dos Tratados de DH.',
+          'Verifique se seus erros anteriores no Caderno de Erros já foram dominados; se ainda erra o mesmo tema, releia os artigos da lei seca correspondentes.'
+        ],
+        sources: [
+          { label: 'Planalto — Constituição Federal de 1988', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' }
+        ],
+        questions: [
+          {
+            q: '(Revisão Metas 1–3) Em relação à LGPD (Lei 13.709/2018), o tratamento de dados pessoais realizado para fins exclusivos de investigação e repressão de infrações penais:',
+            options: ['Submete-se integralmente às sanções da ANPD previstas na LGPD.', 'Está excluído da incidência direta da LGPD (Art. 4º, III), devendo observar legislação específica e princípios constitucionais.', 'É proibido sem consentimento prévio do investigado.', 'Só pode ser realizado por empresas privadas de segurança.', 'Exige autorização do Conselho Nacional de Justiça em todos os casos.'],
+            answer: 1,
+            explanation: 'O Art. 4º, III da LGPD exclui expressamente o tratamento para fins exclusivos de segurança pública, defesa nacional e atividades de investigação/repressão penal.'
+          },
+          {
+            q: '(Revisão Metas 1–3) Na evolução cromática das equimoses (espectro de Le Grand du Saulle), a única região anatômica onde a equimose NÃO muda de cor (permanecendo avermelhada até ser absorvida) é:',
+            options: ['O couro cabeludo.', 'A conjuntiva ocular.', 'A palma da mão.', 'A região dorsal.', 'A mucosa nasal.'],
+            answer: 1,
+            explanation: 'Na conjuntiva ocular, por ser muito porosa e oxigenada, a hemoglobina não sofre as transformações habituais e a equimose permanece vermelha.'
+          }
+        ]
+      },
+      'm4-seg': {
+        summary: [
+          'Manual de Redação da Presidência da República (3ª ed.): atributos da Redação Oficial — Clareza, Precisão, Objetividade, Concisão, Coesão/Coerência, Impessoalidade, Formalidade e Padronização.',
+          'Padrão Ofício (3ª ed. — 2018): unificou Ofício, Memorando e Aviso sob a nomenclatura única de OFÍCIO!',
+          'Pronomes de Tratamento: Vossa Excelência (Chefes de Poderes, Ministros, Governadores, Juízes, Parlamentares) — concordância sempre na 3ª PESSOA ("Vossa Excelência determinou", "sua decisão", NUNCA "vossa decisão").',
+          'Fechos oficiais: "Respeitosamente" (para autoridades superiores) e "Atenciosamente" (para autoridades de mesma hierarquia ou inferior).'
+        ],
+        sources: [
+          { label: 'Planalto — Manual de Redação da Presidência (3ª ed.)', url: 'https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Segundo a 3ª edição do Manual de Redação da Presidência da República, ao dirigir um ofício a uma autoridade de hierarquia SUPERIOR, o fecho adequado é:',
+            options: ['Atenciosamente,', 'Respeitosamente,', 'Cordialmente,', 'Sem mais para o momento,', 'Saudações policiais,'],
+            answer: 1,
+            explanation: 'O Manual estabelece apenas dois fechos: "Respeitosamente" (para autoridades superiores) e "Atenciosamente" (mesma hierarquia ou inferior).'
+          },
+          {
+            q: '(Estilo FGV) Assinale a frase de Redação Oficial que emprega CORRETAMENTE a concordância com o pronome de tratamento:',
+            options: ['Encaminho a Vossa Excelência o relatório para vossa apreciação.', 'Solicito que Vossa Excelência encaminheis os autos à delegacia.', 'Comunico a Vossa Senhoria que sua solicitação foi atendida.', 'Informo a Vossa Excelência que vosso pedido foi deferido.', 'Vossa Senhoria fostes convocado para a audiência.'],
+            answer: 2,
+            explanation: 'Pronomes de tratamento exigem verbo e pronomes possessivos na 3ª pessoa ("sua solicitação", e não "vossa solicitação").'
+          }
+        ]
+      },
+      'm4-ter': {
+        summary: [
+          'Ação Penal Pública Incondicionada (regra geral — Art. 24 CPP): titularidade privativa do Ministério Público (denúncia); princípios da obrigatoriedade, indisponibilidade, oficialidade e divisibilidade.',
+          'Ação Penal Pública Condicionada: depende de representação do ofendido (prazo decadencial de 6 meses a contar do conhecimento da autoria — Art. 38 CPP; retratável até o OFERECIMENTO da denúncia, Art. 25 CPP — na Maria da Penha, retratação só perante o juiz antes do RECEBIMENTO!).',
+          'Ação Penal Privada: titularidade do ofendido (queixa-crime); princípios da oportunidade/conveniência, disponibilidade (perdão do ofendido, perempção) e INDIVISIBILIDADE (Art. 48 CPP — a queixa contra qualquer dos autores obriga ao processo de todos).',
+          'Ação Penal Privada Subsidiária da Pública (Art. 5º, LIX CF e Art. 29 CPP): cabível apenas em caso de INÉRCIA do MP no prazo legal (não cabe se o MP pediu arquivamento!).'
+        ],
+        sources: [
+          { label: 'Código de Processo Penal — Arts. 24 ao 62 (Da Ação Penal)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Segundo o Art. 25 do CPP (regra geral), a representação na ação penal pública condicionada será irretratável:',
+            options: ['Desde o momento em que é reduzida a termo na delegacia.', 'Depois de oferecida a denúncia.', 'Somente após a sentença condenatória.', 'Depois do recebimento da denúncia.', 'Após o interrogatório do réu.'],
+            answer: 1,
+            explanation: 'Art. 25 CPP: a representação será irretratável depois de OFERECIDA a denúncia. (Atenção: na Lei Maria da Penha, Art. 16, a renúncia só é admitida perante o juiz antes do RECEBIMENTO).'
+          },
+          {
+            q: '(Estilo FGV) Na ação penal exclusivamente privada, a renúncia ao exercício do direito de queixa em relação a um dos autores do crime:',
+            options: ['Não produz efeitos sobre os demais coautores.', 'A todos se estenderá (princípio da indivisibilidade — Art. 49 CPP).', 'Transfere a titularidade ao Ministério Público.', 'Depende de aceitação do querelado.', 'Só vale se homologada pelo Delegado de Polícia.'],
+            answer: 1,
+            explanation: 'Pelo princípio da indivisibilidade da ação penal privada (Arts. 48 e 49 CPP), a renúncia em relação a um dos autores estende-se a todos os demais.'
+          }
+        ]
+      },
+      'm4-qua': {
+        summary: [
+          'Poder Hierárquico: organiza a estrutura interna (dar ordens, fiscalizar, rever atos, delegar e avocar competências). Só existe dentro da mesma pessoa jurídica (não há hierarquia entre Adm. Direta e Indireta).',
+          'Poder Disciplinar: apura infrações e aplica sanções a servidores públicos e particulares com vínculo específico com a Administração (ex.: contratados). NÃO se confunde com poder de polícia!',
+          'Poder Regulamentar: privativo do Chefe do Executivo (decretos/regulamentos) para fiel execução da lei (Art. 84, IV CF) — não pode inovar na ordem jurídica criando direitos/obrigações sem lei.',
+          'Poder de Polícia (Art. 78 CTN): limita direitos individuais (liberdade/propriedade) em prol do interesse público. Atributos (DAC): Discricionariedade (em regra), Autoexecutoriedade (nem sempre — ex.: cobrança de multa vai ao Judiciário) e Coercibilidade.'
+        ],
+        sources: [
+          { label: 'Código Tributário Nacional — Art. 78 (Poder de Polícia)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm' },
+          { label: 'Constituição Federal — Art. 84, IV e VI', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) A aplicação de pena de suspensão a um Investigador de Polícia após processo administrativo disciplinar (PAD) decorre diretamente do exercício do Poder:',
+            options: ['De Polícia.', 'Disciplinar.', 'Regulamentar.', 'Vinculado externo.', 'Legislativo atípico.'],
+            answer: 1,
+            explanation: 'Sancionar servidores públicos (ou particulares com vínculo especial) por infrações funcionais é manifestação típica do Poder Disciplinar.'
+          },
+          {
+            q: '(Estilo FGV) Em relação aos atributos do Poder de Polícia (DAC), assinale a alternativa CORRETA:',
+            options: ['A autoexecutoriedade permite que a Administração penhore diretamente bens do particular para cobrar multa não paga.', 'A coercibilidade significa que as medidas podem ser impostas independentemente da concordância do particular.', 'O poder de polícia é sempre vinculado em todas as suas manifestações.', 'O poder de polícia administrativo confunde-se com a polícia judiciária na investigação de crimes.', 'A licença para construir é ato discricionário revogável a qualquer tempo sem indenização.'],
+            answer: 1,
+            explanation: 'A coercibilidade impõe o ato mesmo contra a vontade do particular. Já a cobrança judicial de multa não tem autoexecutoriedade, e a licença é ato vinculado.'
+          }
+        ]
+      },
+      'm4-qui': {
+        summary: [
+          'LC nº 129/2013: prerrogativas e direitos dos policiais civis de MG — porte de arma de fogo, livre acesso a locais públicos/fiscalizados no exercício da função, prisão especial em sala de Estado-Maior ou dependência separada.',
+          'Lei nº 11.343/2006 (Lei de Drogas) — Art. 28 (porte para consumo pessoal): NÃO prevê pena privativa de liberdade (advertência, prestação de serviços, medida educativa). Atenção: STF (RE 635.659) fixou tese de descriminalização do porte de maconha para uso pessoal até 40g/6 plantas (ilícito administrativo).',
+          'Art. 33 (Tráfico de Drogas): crime equiparado a hediondo (reclusão de 5 a 15 anos, 18 verbos nucleares).',
+          'Art. 33, §4º (Tráfico Privilegiado): réu primário, bons antecedentes, não dedicado a atividades criminosas nem integrante de organização criminosa → redução de 1/6 a 2/3. Súmula/STF: o tráfico privilegiado NÃO é equiparado a hediondo!'
+        ],
+        sources: [
+          { label: 'ALMG — LC nº 129/2013 (Prerrogativas e Carreira)', url: 'https://www.almg.gov.br/legislacao-mineira/texto/LCP/129/2013/' },
+          { label: 'Planalto — Lei nº 11.343/2006 (Lei de Drogas)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Conforme a Lei nº 11.343/2006 e o entendimento consolidado do STF e do STJ (e Art. 112, §5º da LEP), o chamado "tráfico privilegiado" (Art. 33, §4º):',
+            options: ['É equiparado a crime hediondo, vedando progressão de regime.', 'NÃO possui natureza hedionda ou equiparada.', 'Exige apenas que o réu seja primário, ainda que integre organização criminosa.', 'Conduz obrigatoriamente à absolvição sumária.', 'Tem redução fixa de metade da pena.'],
+            answer: 1,
+            explanation: 'O Art. 112, §5º da LEP (Pacote Anticrime) positivou o entendimento do STF: não se considera hediondo ou equiparado o tráfico privilegiado do Art. 33, §4º.'
+          },
+          {
+            q: '(Estilo FGV) No Art. 28 da Lei nº 11.343/2006 (porte de drogas para consumo pessoal), qual das sanções abaixo NÃO está prevista pelo legislador?',
+            options: ['Advertência sobre os efeitos das drogas.', 'Prestação de serviços à comunidade.', 'Medida educativa de comparecimento a programa ou curso educativo.', 'Pena privativa de liberdade de detenção.', 'Admoestação verbal e multa (em caso de recusa injustificada às medidas).'],
+            answer: 3,
+            explanation: 'O Art. 28 da Lei de Drogas não comina pena privativa de liberdade (despenalização/descarcerização).'
+          }
+        ]
+      },
+      'm4-sex': {
+        summary: [
+          'Escola Clássica (séc. XVIII — Cesare Beccaria, "Dos Delitos e das Penas", Francesco Carrara): livre-arbítrio, crime como ente jurídico, método dedutivo/abstrato, pena proporcional e retributiva.',
+          'Escola Positivista (séc. XIX — Cesare Lombroso, Enrico Ferri, Raffaele Garofalo): determinismo (nega o livre-arbítrio), crime como fato natural/social, método empírico-indutivo, foco no criminoso.',
+          'Lombroso ("O Homem Delinquente", 1876): fase antropológica, conceito de "criminoso nato" (atavismo biológico) — marco do nascimento da Criminologia como ciência empírica.',
+          'Enrico Ferri (Sociologia Criminal — fatores antropológicos, físicos e sociais) e Raffaele Garofalo (cunhou o termo "Criminologia" em 1885 e a noção de "delito natural").'
+        ],
+        sources: [
+          { label: 'Edital PCMG 04/2024 — Fundamentos de Criminologia (Item 8.2)', url: 'https://conhecimento.fgv.br/' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Assinale a alternativa que associa corretamente a Escola Criminológica ao seu postulado central:',
+            options: ['Escola Clássica — determinismo biológico e criminoso nato.', 'Escola Positivista — livre-arbítrio absoluto e método puramente dedutivo.', 'Escola Clássica (Beccaria) — livre-arbítrio, legalidade e proporcionalidade das penas.', 'Escola Positivista (Ferri) — desconsideração dos fatores sociais na gênese do crime.', 'Escola Clássica (Lombroso) — estudo empírico da vítima.'],
+            answer: 2,
+            explanation: 'A Escola Clássica (Beccaria/Carrara) funda-se no livre-arbítrio, legalidade e proporcionalidade. O determinismo e o método empírico pertencem à Escola Positivista.'
+          },
+          {
+            q: '(Estilo FGV) Quem publicou a obra "Criminologia" em 1885, difundindo o nome da disciplina, e pertence à fase jurídica da Escola Positivista?',
+            options: ['Cesare Beccaria.', 'Raffaele Garofalo.', 'Émile Durkheim.', 'Howard Becker.', 'Edwin Sutherland.'],
+            answer: 1,
+            explanation: 'Raffaele Garofalo popularizou o termo "Criminologia" em 1885 e integrou a tríade positivista ao lado de Lombroso e Ferri.'
+          }
+        ]
+      },
+      'm4-sab': {
+        summary: [
+          'Grupos Vulneráveis e DH: Estatuto da Igualdade Racial (Lei 12.288/10), Estatuto da Pessoa com Deficiência (Lei 13.146/15 — Convenção de NY tem status de Emenda Constitucional!), ECA e Estatuto da Pessoa Idosa.',
+          'Segurança Pública e DH: uso progressivo e proporcional da força (Princípios Básicos da ONU sobre Uso da Força e Armas de Fogo — legalidade, necessidade, proporcionalidade, moderação e conveniência).',
+          'RLM — Conjuntos: n(A ∪ B) = n(A) + n(B) − n(A ∩ B). Sempre comece preenchendo o diagrama de Venn pela INTERSEÇÃO!',
+          'RLM — Leis de De Morgan: ¬(P ∧ Q) ⇔ ¬P ∨ ¬Q; ¬(P ∨ Q) ⇔ ¬P ∧ ¬Q.'
+        ],
+        sources: [
+          { label: 'Planalto — Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm' }
+        ],
+        questions: [
+          {
+            q: '(Estilo FGV) Em uma delegacia com 50 investigadores, 30 atuam em crimes patrimoniais, 25 atuam em homicídios e 10 atuam em ambas as áreas. Quantos investigadores NÃO atuam em nenhuma dessas duas áreas?',
+            options: ['0.', '5.', '10.', '15.', '20.'],
+            answer: 1,
+            explanation: 'n(A ∪ B) = 30 + 25 − 10 = 45 atuam em pelo menos uma área. Logo, 50 − 45 = 5 não atuam em nenhuma das duas.'
+          },
+          {
+            q: '(Estilo FGV) Qual tratado internacional de Direitos Humanos foi o PRIMEIRO a ser incorporado ao ordenamento brasileiro com status equivalente ao de Emenda Constitucional (Art. 5º, §3º CF)?',
+            options: ['Pacto de San José da Costa Rica.', 'Convenção sobre os Direitos das Pessoas com Deficiência (Nova York) e seu Protocolo Facultativo.', 'Declaração Universal dos Direitos Humanos.', 'Convenção contra a Tortura da ONU.', 'Estatuto de Roma.'],
+            answer: 1,
+            explanation: 'A Convenção de Nova York sobre os Direitos das Pessoas com Deficiência (Decreto 6.949/2009) foi o primeiro tratado aprovado pelo rito do Art. 5º, §3º CF.'
+          }
+        ]
+      },
+      'm4-dom': {
+        summary: [
+          'Fechamento do 1º Ciclo (28 dias): faça um mini-simulado cronometrado cobrindo Português, Direito, Lei Orgânica, Forenses, DH, TI e RLM.',
+          'Analise seu KPI de desempenho em questões: meta de curto prazo ≥ 70% de acertos; acima de 80% indica prontidão competitiva na disciplina.',
+          'Exporte um backup JSON em Configurações (opcional) e celebre a conclusão das Metas 1–4!'
+        ],
+        sources: [
+          { label: 'Planalto — Portal da Legislação Federal', url: 'https://www4.planalto.gov.br/legislacao/' },
+          { label: 'ALMG — Legislação Mineira', url: 'https://www.almg.gov.br/legislacao-mineira/' }
+        ],
+        questions: [
+          {
+            q: '(Simulado Ciclo 1) Assinale a alternativa INTEIRAMENTE CORRETA conforme a legislação vigente:',
+            options: ['A representação na ação penal pública condicionada (CPP) é irretratável após o recebimento da denúncia.', 'O tráfico privilegiado (Art. 33, §4º Lei 11.343/06) não é equiparado a hediondo e a licença administrativa decorre do poder de polícia vinculado.', 'O fecho "Atenciosamente" destina-se a autoridades superiores segundo o Manual da Presidência.', 'Na Escola Clássica de Criminologia predomina o determinismo biológico.', 'A denúncia na ação penal privada é oferecida pelo Ministério Público.'],
+            answer: 1,
+            explanation: 'Tráfico privilegiado não é hediondo (Art. 112, §5º LEP) e licença é ato vinculado. Nas demais: representação CPP é irretratável após oferecimento; fecho superior é Respeitosamente; determinismo é Positivista; ação privada usa queixa-crime.'
+          },
+          {
+            q: '(Simulado Ciclo 1) Em segurança da informação e Direito Constitucional, é CORRETO afirmar que:',
+            options: ['A assinatura digital usa a chave pública do emissor para cifrar o hash e a casa pode ser violada à noite com mandado judicial.', 'A assinatura digital usa a chave privada do emissor sobre o hash e o mandado judicial de busca domiciliar só pode ser cumprido durante o dia.', 'O protocolo DHCP opera na porta 53 e o Habeas Data cobra custas judiciais.', 'A LGPD aplica-se integralmente a inquéritos policiais e o crime de lesão leve na Maria da Penha depende de representação.', 'O prazo do inquérito policial inclui o dia do começo e o delegado pode arquivá-lo de ofício.'],
+            answer: 1,
+            explanation: 'Assinatura digital utiliza a chave privada do emissor sobre o hash, e o Art. 5º, XI CF restringe o cumprimento de mandado judicial domiciliar ao período diurno.'
+          },
+          {
+            q: '(Simulado Ciclo 1) A negação lógica de "O perito chegou cedo ou o laudo atrasou" (P ∨ Q), pelas Leis de De Morgan, é:',
+            options: ['O perito não chegou cedo ou o laudo não atrasou.', 'O perito não chegou cedo e o laudo não atrasou.', 'Se o perito não chegou cedo, então o laudo atrasou.', 'O perito chegou cedo e o laudo não atrasou.', 'O perito não chegou cedo e o laudo atrasou.'],
+            answer: 1,
+            explanation: 'Pela Lei de De Morgan: ¬(P ∨ Q) ⇔ ¬P ∧ ¬Q ("O perito não chegou cedo E o laudo não atrasou").'
+          }
+        ]
+      }
+    };
+
     const SUBJECTS_DATA = [
-      { id: 'port', name: 'Língua Portuguesa', questions: 10, strategy: 'Ataque Máximo', topics: [
+      { id: 'port', name: 'Língua Portuguesa', questions: 10, strategy: 'Ataque Máximo',
+        sources: [
+          { label: 'Manual de Redação (PR)', url: 'https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica' },
+          { label: 'VOLP (ABL)', url: 'https://www.academia.org.br/nossa-lingua/busca-no-vocabulario' }
+        ],
+        topics: [
         { id: 'port-t1', label: '1.1.1–1.1.3 Interpretação, Tipos Textuais, Coerência e Coesão' },
         { id: 'port-t2', label: '1.1.4 Redação Oficial (Ofício, Memorando, Relatório, Pronomes)' },
         { id: 'port-t3', label: '1.2.3 Semântica, Denotação/Conotação e Figuras de Linguagem' },
         { id: 'port-t4', label: '1.2.4–1.2.5 Pontuação, Sintaxe, Concordância e Regência' }
       ]},
-      { id: 'info', name: 'Informática Básica', questions: 8, strategy: 'Manutenção (SI)', topics: [
+      { id: 'info', name: 'Informática Básica', questions: 8, strategy: 'Manutenção (SI)',
+        sources: [
+          { label: 'LGPD (Lei 13.709/18)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm' },
+          { label: 'ICP-Brasil (ITI)', url: 'https://www.gov.br/iti/pt-br' }
+        ],
+        topics: [
         { id: 'info-t1', label: '3.1–3.2 Windows 10, Linux, Diretórios e Permissões' },
         { id: 'info-t2', label: '3.3–3.4 Redes TCP/IP, DNS, DHCP, SNMP e Navegadores' },
         { id: 'info-t3', label: '3.6 Microsoft Office 2016 e LibreOffice 7.1.6 (Atalhos/Fórmulas)' },
         { id: 'info-t4', label: '3.7–3.9 Segurança, PGP, ICP-Brasil, LGPD e Software Livre' }
       ]},
-      { id: 'rlm', name: 'Raciocínio Lógico-Matemático', questions: 6, strategy: 'Manutenção (SI)', topics: [
+      { id: 'rlm', name: 'Raciocínio Lógico-Matemático', questions: 6, strategy: 'Manutenção (SI)',
+        sources: [
+          { label: 'FGV Conhecimento (Provas)', url: 'https://conhecimento.fgv.br/' }
+        ],
+        topics: [
         { id: 'rlm-t1', label: '2.1–2.2 Lógica Proposicional, Equivalências e Conjuntos' },
         { id: 'rlm-t2', label: '2.3–2.5 Porcentagem, Juros, Proporcionalidade e Medidas' },
         { id: 'rlm-t3', label: '2.10–2.12 Contagem, Probabilidade, Geometria e Estatística' }
       ]},
-      { id: 'lo', name: 'Lei Orgânica da PCMG', questions: 6, strategy: 'Ataque Máximo', topics: [
+      { id: 'lo', name: 'Lei Orgânica da PCMG', questions: 6, strategy: 'Ataque Máximo',
+        sources: [
+          { label: 'LC nº 129/2013 (ALMG)', url: 'https://www.almg.gov.br/legislacao-mineira/texto/LCP/129/2013/' },
+          { label: 'Lei nº 5.406/1969 (ALMG)', url: 'https://www.almg.gov.br/legislacao-mineira/texto/LEI/5406/1969/' }
+        ],
+        topics: [
         { id: 'lo-t1', label: '4.1 Lei Estadual nº 5.406/1969 (Regime Disciplinar e Sindicância)' },
         { id: 'lo-t2', label: '4.2.1–4.2.2 LC nº 129/2013 (Competência e Estrutura Orgânica)' },
         { id: 'lo-t3', label: '4.2.3–4.2.4 Estatuto dos Policiais Civis, Prerrogativas e Carreira' }
       ]},
-      { id: 'adm', name: 'Direito Administrativo', questions: 6, strategy: 'Base + Lei Seca', topics: [
+      { id: 'adm', name: 'Direito Administrativo', questions: 6, strategy: 'Base + Lei Seca',
+        sources: [
+          { label: 'CF/88 — Art. 37', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+          { label: 'Lei 8.429/92 (Improbidade)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8429.htm' }
+        ],
+        topics: [
         { id: 'adm-t1', label: '1.1.1–1.1.2 Administração Pública e Agentes Públicos' },
         { id: 'adm-t2', label: '1.1.3 Lei nº 8.429/92 (Improbidade Administrativa)' },
         { id: 'adm-t3', label: '1.1.4–1.1.5 Poderes e Atos Administrativos (Anulação/Revogação)' },
         { id: 'adm-t4', label: '1.1.6–1.1.8 Serviços Públicos e Responsabilidade Civil do Estado' }
       ]},
-      { id: 'const', name: 'Direito Constitucional', questions: 6, strategy: 'Base + Lei Seca', topics: [
+      { id: 'const', name: 'Direito Constitucional', questions: 6, strategy: 'Base + Lei Seca',
+        sources: [
+          { label: 'Constituição Federal (Planalto)', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' }
+        ],
+        topics: [
         { id: 'const-t1', label: '2.1–2.6 Princípios, Direitos Individuais, Coletivos e Sociais' },
         { id: 'const-t2', label: '2.7 Organização do Estado e Administração Pública' },
         { id: 'const-t3', label: '2.8–2.9 Funções Essenciais à Justiça e Segurança Pública (Art. 144)' }
       ]},
-      { id: 'penal', name: 'Direito Penal', questions: 5, strategy: 'Base + Lei Seca', topics: [
+      { id: 'penal', name: 'Direito Penal', questions: 5, strategy: 'Base + Lei Seca',
+        sources: [
+          { label: 'Código Penal (DL 2.848/40)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm' }
+        ],
+        topics: [
         { id: 'penal-t1', label: '3.1–3.5 Princípios, Aplicação da Lei Penal e Teoria do Crime' },
         { id: 'penal-t2', label: '3.7.1–3.7.2 Crimes contra a Pessoa e contra o Patrimônio' },
         { id: 'penal-t3', label: '3.7.3–3.7.4 Crimes contra a Dignidade Sexual e Adm. Pública' }
       ]},
-      { id: 'cpp', name: 'Direito Processual Penal', questions: 5, strategy: 'Base + Lei Seca', topics: [
+      { id: 'cpp', name: 'Direito Processual Penal', questions: 5, strategy: 'Base + Lei Seca',
+        sources: [
+          { label: 'CPP (DL 3.689/41)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm' }
+        ],
+        topics: [
         { id: 'cpp-t1', label: '4.1–4.2 Garantias Processuais e Inquérito Policial (Arts. 4º–23)' },
         { id: 'cpp-t2', label: '4.3–4.4 Ação Penal (Arts. 24–62) e Prisão em Flagrante / Cautelares' },
         { id: 'cpp-t3', label: '4.5 Teoria Geral da Prova Penal e Cadeia de Custódia' }
       ]},
-      { id: 'ext', name: 'Legislação Extravagante', questions: 4, strategy: 'Base + Lei Seca', topics: [
+      { id: 'ext', name: 'Legislação Extravagante', questions: 4, strategy: 'Base + Lei Seca',
+        sources: [
+          { label: 'Hediondos (8.072/90)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8072.htm' },
+          { label: 'Maria da Penha (11.340/06)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l11340.htm' },
+          { label: 'Drogas (11.343/06)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm' }
+        ],
+        topics: [
         { id: 'ext-t1', label: '5.7.1–5.7.5 LEP, Hediondos, Ordem Tributária, Interceptação e CTB' },
         { id: 'ext-t2', label: '5.7.6–5.7.8 Desarmamento, Maria da Penha e Lei de Drogas' },
         { id: 'ext-t3', label: '5.7.9–5.7.11 Crime Organizado, Abuso de Autoridade e Anticrime' }
       ]},
-      { id: 'med', name: 'Noções de Medicina Legal', questions: 5, strategy: 'Forense & DH', topics: [
+      { id: 'med', name: 'Noções de Medicina Legal', questions: 5, strategy: 'Forense & DH',
+        sources: [
+          { label: 'CPP — Perícias (Arts. 158–184)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm' },
+          { label: 'CP — Lesões (Art. 129)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm' }
+        ],
+        topics: [
         { id: 'med-t1', label: '7.1–7.2 Perícias, Documentos Médico-Legais e Antropologia' },
         { id: 'med-t2', label: '7.3 Traumatologia (Lesões, Energias Mecânicas, Químicas e Asfixias)' },
         { id: 'med-t3', label: '7.4–7.6 Tanatologia, Sexologia e Psicopatologia Médico-Legal' }
       ]},
-      { id: 'crim', name: 'Noções de Criminologia', questions: 5, strategy: 'Forense & DH', topics: [
+      { id: 'crim', name: 'Noções de Criminologia', questions: 5, strategy: 'Forense & DH',
+        sources: [
+          { label: 'Edital 04/2024 — FGV', url: 'https://conhecimento.fgv.br/' }
+        ],
+        topics: [
         { id: 'crim-t1', label: '8.1–8.2 Conceito, Método e Escolas (Clássica e Positivista)' },
         { id: 'crim-t2', label: '8.3–8.6 Anomia, Subculturas Criminais e Labeling Approach' },
         { id: 'crim-t3', label: '8.7–8.14 Criminologia Crítica, Reconhecimento e Segurança Século XXI' }
       ]},
-      { id: 'dh', name: 'Noções de Direitos Humanos', questions: 4, strategy: 'Forense & DH', topics: [
+      { id: 'dh', name: 'Noções de Direitos Humanos', questions: 4, strategy: 'Forense & DH',
+        sources: [
+          { label: 'DUDH (ONU 1948)', url: 'https://www.unicef.org/brazil/declaracao-universal-dos-direitos-humanos' },
+          { label: 'Pacto de San José (Dec. 678/92)', url: 'https://www.planalto.gov.br/ccivil_03/decreto/d0678.htm' }
+        ],
+        topics: [
         { id: 'dh-t1', label: '6.1–6.4 Teoria Geral, Sistema Global/Interamericano e CF/88' },
         { id: 'dh-t2', label: '6.5–6.10 Grupos Vulneráveis, PNDH, Agenda 2030 e Segurança Pública' }
       ]}
@@ -671,6 +1550,8 @@
       completedDays: {},
       dayStats: {},
       completedTopics: {},
+      answeredQuestions: {},
+      scoredQuestions: {},
       taf: { sex: 'M', flexao: 18, corrida50: 9.0, impulsao: 1.95, cooper: 2150 },
       errors: [],
       updatedAt: 0,
@@ -688,8 +1569,8 @@
       if (!Array.isArray(merged.errors)) merged.errors = [];
       if (![1, 2, 3, 4].includes(Number(merged.activeWeek))) merged.activeWeek = 1;
       merged.activeWeek = Number(merged.activeWeek);
-      if (!['cronograma', 'edital', 'taf', 'erros', 'configuracoes'].includes(merged.activeTab)) merged.activeTab = 'cronograma';
-      ['completedDays', 'dayStats', 'completedTopics'].forEach(k => {
+      if (!['cronograma', 'edital', 'taf', 'erros'].includes(merged.activeTab)) merged.activeTab = 'cronograma';
+      ['completedDays', 'dayStats', 'completedTopics', 'answeredQuestions', 'scoredQuestions'].forEach(k => {
         if (!merged[k] || typeof merged[k] !== 'object') merged[k] = {};
       });
       if (merged.lastModified && typeof merged.lastModified !== 'string') merged.lastModified = null;
@@ -876,8 +1757,13 @@
       container.innerHTML = week.days.map(d => {
         const checked = !!state.completedDays[d.id];
         const st = state.dayStats[d.id] || { total: '', correct: '' };
+        const content = STUDY_CONTENT[d.id];
+        const qCount = content ? content.questions.length : 0;
+        const answeredCount = content
+          ? content.questions.filter((_, idx) => !!state.answeredQuestions[`${d.id}-q${idx}`]).length
+          : 0;
         return `
-          <div class="bg-white rounded-2xl border ${checked ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-4 shadow-sm transition min-w-0">
+          <div class="bg-white rounded-2xl border ${checked ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-4 shadow-sm transition min-w-0 flex flex-col justify-between">
             <div class="flex items-start justify-between gap-3">
               <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0 min-h-[44px]">
                 <input type="checkbox" data-day-toggle="${d.id}" ${checked ? 'checked' : ''} class="mt-1 w-5 h-5 shrink-0 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
@@ -891,14 +1777,24 @@
                 </div>
               </label>
             </div>
-            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-              <span class="text-slate-500 font-medium">Questões:</span>
-              <input type="number" inputmode="numeric" min="0" max="200" placeholder="Feitas" value="${escapeHtml(st.total)}" data-stat-day="${d.id}" data-stat-field="total" class="w-24 px-2 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-300 text-slate-800" />
-              <input type="number" inputmode="numeric" min="0" max="200" placeholder="Acertos" value="${escapeHtml(st.correct)}" data-stat-day="${d.id}" data-stat-field="correct" class="w-24 px-2 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-300 text-slate-800" />
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-slate-500 font-medium">Questões:</span>
+                <input type="number" inputmode="numeric" min="0" max="200" placeholder="Feitas" value="${escapeHtml(st.total)}" data-stat-day="${d.id}" data-stat-field="total" class="w-24 px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-300 text-base sm:text-xs text-slate-800" />
+                <input type="number" inputmode="numeric" min="0" max="200" placeholder="Acertos" value="${escapeHtml(st.correct)}" data-stat-day="${d.id}" data-stat-field="correct" class="w-24 px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-300 text-base sm:text-xs text-slate-800" />
+              </div>
+              ${content ? `
+                <button type="button" data-open-study="${d.id}" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+                  <i data-lucide="book-open" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                  <span>Estudar &amp; Treinar Questões</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${answeredCount === qCount && qCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">${answeredCount}/${qCount}</span>
+                </button>
+              ` : ''}
             </div>
           </div>
         `;
       }).join('');
+      lucide.createIcons();
     }
 
     document.getElementById('week-selector').addEventListener('click', (e) => {
@@ -926,6 +1822,12 @@
         saveState();
         updateKPIs();
       }
+    });
+
+    document.getElementById('schedule-days').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-open-study]');
+      if (!btn) return;
+      openStudyModal(btn.dataset.openStudy);
     });
 
     function renderChart() {
@@ -999,9 +1901,20 @@
                 `;
               }).join('')}
             </div>
+            ${Array.isArray(s.sources) && s.sources.length ? `
+              <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Fontes oficiais:</span>
+                ${s.sources.map(src => `
+                  <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-xs font-medium transition">
+                    <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i> ${escapeHtml(src.label)}
+                  </a>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
+      lucide.createIcons();
     }
 
     document.getElementById('edital-search').addEventListener('input', renderEdital);
@@ -1147,7 +2060,7 @@
     });
 
     function switchTab(tabName, skipSave = false) {
-      const validTabs = ['cronograma', 'edital', 'taf', 'erros', 'configuracoes'];
+      const validTabs = ['cronograma', 'edital', 'taf', 'erros'];
       const targetTab = validTabs.includes(tabName) ? tabName : 'cronograma';
       state.activeTab = targetTab;
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1159,10 +2072,6 @@
         document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== targetTab);
       });
       if (targetTab === 'edital') renderChart();
-      if (targetTab === 'configuracoes') {
-        updateSyncUI();
-        renderLogs();
-      }
       if (!skipSave) saveState();
     }
 
@@ -1219,13 +2128,278 @@
     });
     document.getElementById('reset-cancel').addEventListener('click', closeResetModal);
     resetModal.addEventListener('click', (e) => { if (e.target === resetModal) closeResetModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeResetModal(); });
     document.getElementById('reset-confirm').addEventListener('click', () => {
       state = defaultState();
       logEvent('WARN', 'STORAGE', 'Progresso zerado pelo usuário');
       saveState('Progresso zerado');
       closeResetModal();
+      closeSettingsModal();
       initApp();
+    });
+
+    /* ===== Modal de Configurações ===== */
+    const settingsModal = document.getElementById('settings-modal');
+    function openSettingsModal() {
+      updateSyncUI();
+      renderLogs();
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeSettingsModal() {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    }
+    document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+    document.getElementById('settings-close').addEventListener('click', closeSettingsModal);
+    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+
+    /* ===== Modal de Estudo & Treino de Questões FGV ===== */
+    const studyModal = document.getElementById('study-modal');
+    let activeStudyDayId = null;
+    let studySelections = {};
+    let studySavedToErrors = {};
+
+    function findScheduleDay(dayId) {
+      for (const week of Object.values(SCHEDULE_DATA)) {
+        const found = week.days.find(d => d.id === dayId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function mapToErrorSubject(rawSubject) {
+      const s = String(rawSubject || '').toLowerCase();
+      if (s.includes('portugu')) return 'Língua Portuguesa';
+      if (s.includes('lei org')) return 'Lei Orgânica PCMG';
+      if (s.includes('processo penal')) return 'Processo Penal';
+      if (s.includes('penal')) return 'Direito Penal';
+      if (s.includes('constitucional')) return 'Direito Constitucional';
+      if (s.includes('administrativo')) return 'Direito Administrativo';
+      if (s.includes('extravagante')) return 'Legislação Extravagante';
+      if (s.includes('medicina')) return 'Medicina Legal';
+      if (s.includes('criminologia')) return 'Criminologia';
+      if (s.includes('humanos')) return 'Direitos Humanos';
+      if (s.includes('ti') || s.includes('informática')) return 'Informática Básica';
+      if (s.includes('rlm')) return 'RLM';
+      return 'Língua Portuguesa';
+    }
+
+    function openStudyModal(dayId) {
+      const dayObj = findScheduleDay(dayId);
+      const content = STUDY_CONTENT[dayId];
+      if (!dayObj || !content) return;
+      activeStudyDayId = dayId;
+      studySelections = {};
+      document.getElementById('study-modal-day').textContent = dayObj.day;
+      document.getElementById('study-modal-subject').textContent = dayObj.subject;
+      document.getElementById('study-modal-title').textContent = dayObj.topic;
+      renderStudyModal();
+      studyModal.classList.remove('hidden');
+      studyModal.classList.add('flex');
+      document.getElementById('study-modal-body').scrollTop = 0;
+      lucide.createIcons();
+    }
+
+    function closeStudyModal() {
+      studyModal.classList.add('hidden');
+      studyModal.classList.remove('flex');
+      activeStudyDayId = null;
+    }
+
+    function renderStudyModal() {
+      if (!activeStudyDayId) return;
+      const dayObj = findScheduleDay(activeStudyDayId);
+      const content = STUDY_CONTENT[activeStudyDayId];
+      if (!dayObj || !content) return;
+      const bodyEl = document.getElementById('study-modal-body');
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const totalQ = content.questions.length;
+      const answeredQ = content.questions.filter((_, idx) => !!state.answeredQuestions[`${activeStudyDayId}-q${idx}`]).length;
+
+      bodyEl.innerHTML = `
+        <!-- 1. Guia Rápido & Pontos-Chave -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-600 shrink-0"></i> Guia Rápido &amp; Pontos-Chave (Foco FGV)
+          </h4>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            ${content.summary.map(item => `
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span>${escapeHtml(item)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <!-- 2. Fontes Oficiais -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="landmark" class="w-4 h-4 text-slate-700 shrink-0"></i> Fontes Oficiais de Consulta
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            ${content.sources.map(src => `
+              <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i> ${escapeHtml(src.label)}
+              </a>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 3. Treino de Questões Interativo -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="check-square" class="w-4 h-4 text-slate-700 shrink-0"></i> Treino de Questões Interativo (${answeredQ}/${totalQ})
+            </h4>
+            ${answeredQ > 0 ? `
+              <button type="button" data-reset-study-day="${activeStudyDayId}" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl bg-slate-200/80 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Refazer Questões
+              </button>
+            ` : ''}
+          </div>
+          ${content.questions.map((item, qIdx) => {
+            const qKey = `${activeStudyDayId}-q${qIdx}`;
+            const saved = state.answeredQuestions[qKey] || null;
+            const pendingSel = studySelections[qKey];
+            const isAnswered = !!saved;
+            const isCorrect = isAnswered && saved.selected === item.answer;
+            const alreadySavedErr = !!studySavedToErrors[qKey];
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed"><span class="text-amber-700 font-bold">Q${qIdx + 1}.</span> ${escapeHtml(item.q)}</p>
+                </div>
+                <div class="space-y-2">
+                  ${item.options.map((opt, oIdx) => {
+                    let cls = 'border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-800';
+                    if (isAnswered) {
+                      if (oIdx === item.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                      else if (oIdx === saved.selected && oIdx !== item.answer) cls = 'border-rose-500 bg-rose-50 text-rose-950';
+                      else cls = 'border-slate-200 bg-white text-slate-500';
+                    } else if (pendingSel === oIdx) {
+                      cls = 'border-slate-900 bg-slate-900/5 text-slate-900 font-semibold ring-1 ring-slate-900';
+                    }
+                    return `
+                      <button type="button" data-select-opt="${qKey}" data-opt-idx="${oIdx}" ${isAnswered ? 'disabled' : ''} class="w-full text-left flex items-start gap-2.5 p-3 min-h-[44px] rounded-xl border text-xs sm:text-sm transition ${cls}">
+                        <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold ${isAnswered && oIdx === item.answer ? 'bg-emerald-600 text-white' : isAnswered && oIdx === saved.selected ? 'bg-rose-600 text-white' : pendingSel === oIdx ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-700'}">${letters[oIdx]}</span>
+                        <span class="leading-snug break-words">${escapeHtml(opt)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                ${!isAnswered ? `
+                  <div class="pt-1">
+                    <button type="button" data-submit-q="${qKey}" data-q-idx="${qIdx}" ${pendingSel === undefined ? 'disabled' : ''} class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-sm font-semibold transition">
+                      Responder
+                    </button>
+                  </div>
+                ` : `
+                  <div class="rounded-xl p-3.5 border text-xs sm:text-sm space-y-2 ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}">
+                    <div class="font-bold">${isCorrect ? 'Correto!' : `Incorreto — Gabarito: ${letters[item.answer]}`}</div>
+                    <p class="leading-relaxed">${escapeHtml(item.explanation)}</p>
+                    ${!isCorrect ? `
+                      <div class="pt-1">
+                        <button type="button" data-save-error="${qKey}" data-q-idx="${qIdx}" ${alreadySavedErr ? 'disabled' : ''} class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl ${alreadySavedErr ? 'bg-emerald-600 text-white' : 'bg-rose-700 hover:bg-rose-800 text-white'} text-xs font-semibold transition">
+                          <i data-lucide="${alreadySavedErr ? 'check' : 'bookmark-plus'}" class="w-3.5 h-3.5"></i>
+                          ${alreadySavedErr ? 'Salvo no Caderno de Erros' : 'Salvar no Caderno de Erros'}
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    document.getElementById('study-close').addEventListener('click', closeStudyModal);
+    studyModal.addEventListener('click', (e) => { if (e.target === studyModal) closeStudyModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeResetModal();
+        closeSettingsModal();
+        closeStudyModal();
+      }
+    });
+
+    document.getElementById('study-modal-body').addEventListener('click', (e) => {
+      const optBtn = e.target.closest('[data-select-opt]');
+      if (optBtn && !optBtn.disabled) {
+        const qKey = optBtn.dataset.selectOpt;
+        studySelections[qKey] = Number(optBtn.dataset.optIdx);
+        renderStudyModal();
+        return;
+      }
+
+      const submitBtn = e.target.closest('[data-submit-q]');
+      if (submitBtn && !submitBtn.disabled && activeStudyDayId) {
+        const qKey = submitBtn.dataset.submitQ;
+        const qIdx = Number(submitBtn.dataset.qIdx);
+        const sel = studySelections[qKey];
+        const content = STUDY_CONTENT[activeStudyDayId];
+        if (sel === undefined || !content || !content.questions[qIdx]) return;
+        const item = content.questions[qIdx];
+        const isCorrect = sel === item.answer;
+        state.answeredQuestions[qKey] = { selected: sel, correct: isCorrect };
+        if (!state.scoredQuestions[qKey]) {
+          state.scoredQuestions[qKey] = true;
+          const prev = state.dayStats[activeStudyDayId] || { total: 0, correct: 0 };
+          state.dayStats[activeStudyDayId] = {
+            total: String(Number(prev.total || 0) + 1),
+            correct: String(Number(prev.correct || 0) + (isCorrect ? 1 : 0))
+          };
+        }
+        saveState(isCorrect ? 'Resposta correta!' : 'Resposta registrada');
+        renderStudyModal();
+        renderSchedule();
+        updateKPIs();
+        return;
+      }
+
+      const saveErrBtn = e.target.closest('[data-save-error]');
+      if (saveErrBtn && !saveErrBtn.disabled && activeStudyDayId) {
+        const qKey = saveErrBtn.dataset.saveError;
+        const qIdx = Number(saveErrBtn.dataset.qIdx);
+        const dayObj = findScheduleDay(activeStudyDayId);
+        const content = STUDY_CONTENT[activeStudyDayId];
+        if (!dayObj || !content || !content.questions[qIdx]) return;
+        const item = content.questions[qIdx];
+        const subject = mapToErrorSubject(dayObj.subject);
+        const snippet = item.q.length > 130 ? item.q.slice(0, 127) + '...' : item.q;
+        state.errors.unshift({
+          id: String(Date.now()),
+          subject,
+          note: `${snippet} — Revisão: ${item.explanation}`,
+          date: new Date().toLocaleDateString('pt-BR')
+        });
+        studySavedToErrors[qKey] = true;
+        saveState('Salvo no Caderno de Erros!');
+        renderErrors();
+        renderStudyModal();
+        return;
+      }
+
+      const resetDayBtn = e.target.closest('[data-reset-study-day]');
+      if (resetDayBtn) {
+        const dayId = resetDayBtn.dataset.resetStudyDay;
+        const content = STUDY_CONTENT[dayId];
+        if (!content) return;
+        content.questions.forEach((_, idx) => {
+          const qKey = `${dayId}-q${idx}`;
+          delete state.answeredQuestions[qKey];
+          delete studySelections[qKey];
+          delete studySavedToErrors[qKey];
+        });
+        saveState('Questões liberadas para novo treino');
+        renderStudyModal();
+        renderSchedule();
+      }
     });
 
     /* ===== Logs de Diagnóstico (UI) ===== */
@@ -1360,23 +2534,47 @@
       const pillEl = document.getElementById('cfg-sync-pill');
       const lastEl = document.getElementById('cfg-last-sync');
       const forceBtn = document.getElementById('btn-force-sync');
+      const dotEl = document.getElementById('header-sync-dot');
       if (emailEl) emailEl.textContent = currentUser && currentUser.email ? currentUser.email : '—';
       if (lastEl) lastEl.textContent = lastSyncAt ? formatLogTime(lastSyncAt) : 'Nunca sincronizado';
       if (forceBtn) forceBtn.disabled = !sb || !currentUser || syncStatus === 'syncing';
-      if (!pillEl) return;
 
       if (syncStatus === 'syncing') {
-        pillEl.textContent = 'Sincronizando...';
-        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        if (pillEl) {
+          pillEl.textContent = 'Sincronizando...';
+          pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        }
+        if (dotEl) {
+          dotEl.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse ring-2 ring-slate-800';
+          dotEl.title = 'Sincronizando...';
+        }
       } else if (syncStatus === 'synced') {
-        pillEl.textContent = 'Sincronizado';
-        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        if (pillEl) {
+          pillEl.textContent = 'Sincronizado';
+          pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        if (dotEl) {
+          dotEl.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-800';
+          dotEl.title = 'Sincronizado';
+        }
       } else if (syncStatus === 'error') {
-        pillEl.textContent = 'Erro de sync';
-        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+        if (pillEl) {
+          pillEl.textContent = 'Erro de sync';
+          pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+        }
+        if (dotEl) {
+          dotEl.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-slate-800';
+          dotEl.title = 'Erro de sincronização';
+        }
       } else {
-        pillEl.textContent = 'Aguardando';
-        pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
+        if (pillEl) {
+          pillEl.textContent = 'Aguardando';
+          pillEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
+        }
+        if (dotEl) {
+          dotEl.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-slate-800';
+          dotEl.title = 'Aguardando sincronização';
+        }
       }
     }
 
@@ -1518,6 +2716,8 @@
       ['schedule-days', 'edital-list', 'error-list'].forEach(id => { document.getElementById(id).innerHTML = ''; });
       updateKPIs();
       closeResetModal();
+      closeSettingsModal();
+      closeStudyModal();
       document.getElementById('auth-email').value = '';
       document.getElementById('auth-password').value = '';
       authMsg.className = 'text-sm hidden';
